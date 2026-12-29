@@ -1,0 +1,2213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>El Presidente — Ilha de Santa Maré</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Archivo:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d2b2e; --panel:#123a3d; --panel2:#18474a; --ink:#fff7e6; --muted:#b9d3c8;
+  --line:#2a6663; --red:#e33b3b; --teal:#17b6a6; --sun:#ffc53d; --good:#43d17c; --bad:#ff7a66;
+  --chip:#0f3336; --shadow:0 12px 32px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;color:inherit;min-height:40px}
+h1,h2,.display{font-family:"Bricolage Grotesque",Archivo,sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(90deg,#7d1616,#a51f1f 38%,#123a3d 39%);border-bottom:3px solid var(--sun);flex-wrap:wrap;z-index:5}
+.flag{width:34px;height:24px;border-radius:4px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.flag i{flex:1}.flag i:nth-child(1){background:#17b6a6}.flag i:nth-child(2){background:#fff7e6}.flag i:nth-child(3){background:#e33b3b}
+.title{line-height:.95;margin-right:2px}
+.title b{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;letter-spacing:.02em;display:block;white-space:nowrap}
+.title small{font-weight:900;color:var(--sun);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.stats{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.stat{background:rgba(6,30,32,.72);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:900;font-size:13.5px;white-space:nowrap}
+.stat small{color:var(--muted);font-size:11px}
+.stat.warn{border-color:var(--bad);color:#ffd9d2}
+.stat .up{color:var(--good)}.stat .down{color:var(--bad)}
+.hbtn{background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:6px 11px;font-weight:900;font-size:13.5px}
+.hbtn:active{transform:scale(.96)}
+.hbtn.gold{background:var(--sun);color:#3a2a00;border-color:#ffe08a}
+main{flex:1;display:flex;min-height:0}
+#stage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background:#1b8fb8}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+aside{width:356px;background:var(--panel);border-left:2px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:4}
+#approvalBox{padding:9px 12px 2px}
+#approvalBox .rowline{display:flex;justify-content:space-between;font-weight:900;font-size:13px}
+.bar{height:11px;background:#0a2729;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--sun),var(--good));border-radius:99px;transition:width .4s}
+#factionMini{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px 0}
+.fchip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:900}
+.fchip b{color:var(--sun)}
+.tools{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:min(94%,580px);z-index:3}
+.tbtn{background:rgba(8,34,36,.88);color:#fff7e6;border:1.5px solid rgba(255,255,255,.28);border-radius:13px;padding:7px 11px;font-weight:900;font-size:13.5px;backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.tbtn:active{transform:scale(.95)}
+.tbtn.on{background:var(--red);border-color:#ffb3ab}
+.tbtn.teal.on{background:var(--teal);border-color:#a7ece4}
+.seg{display:flex;background:rgba(8,34,36,.88);border:1.5px solid rgba(255,255,255,.28);border-radius:13px;overflow:hidden}
+.seg button{background:transparent;border:none;color:#fff7e6;font-weight:900;font-size:13px;padding:7px 10px}
+.seg button.on{background:var(--sun);color:#3a2a00}
+#alerts{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-end;max-width:60%}
+.alert{background:rgba(110,18,14,.94);color:#ffe9e5;border:1.5px solid #ff8a7a;border-radius:12px;padding:7px 11px;font-weight:900;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.alert.info{background:rgba(10,70,66,.94);border-color:#4fd8c8;color:#e2fffa}
+#selinfo{position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(8,34,36,.9);color:#fff7e6;border:1.5px solid rgba(255,255,255,.28);border-radius:14px;padding:8px 12px;max-width:min(92%,440px);font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
+#selinfo b{font-family:"Bricolage Grotesque",sans-serif;font-size:16px}
+#selinfo .cost{color:var(--sun);font-weight:900}
+#zoomctl{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px}
+#zoomctl button{width:46px;height:46px;border-radius:14px;font-size:21px;font-weight:900;background:rgba(8,34,36,.88);color:#fff;border:1.5px solid rgba(255,255,255,.28)}
+#toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%) translateY(16px);z-index:6;background:#10222e;color:#fff;border:2px solid var(--sun);border-radius:16px;padding:10px 18px;font-weight:900;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;max-width:92%;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px 4px}
+.tab{background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:7px 11px;font-weight:900;font-size:13px}
+.tab.on{background:var(--red);color:#fff;border-color:#ff8a7a}
+#items{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));grid-auto-rows:max-content;gap:8px;align-content:start}
+.item{min-height:124px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:5px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.item canvas{width:94px;height:71px;pointer-events:none}
+.item .nm{font-weight:900;font-size:12.5px;line-height:1.15}
+.item .pr{font-weight:900;font-size:12px;color:var(--sun)}
+.item.on{border-color:var(--sun);background:rgba(255,197,61,.14);box-shadow:0 0 0 2px rgba(255,197,61,.35)}
+.item:active{transform:scale(.97)}
+#panelhint{padding:0 12px 9px;color:var(--muted);font-size:12.5px;font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(4,18,20,.68);z-index:20;display:none;align-items:center;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+.modal{background:var(--panel);color:var(--ink);border:2px solid var(--sun);border-radius:22px;max-width:600px;width:100%;max-height:92dvh;overflow-y:auto;padding:18px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 4px;font-size:26px}
+.modal p{margin:6px 0;font-weight:700;color:var(--muted);line-height:1.45}
+.modal .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bigbtn{flex:1;min-width:140px;border-radius:14px;border:2px solid var(--line);background:var(--chip);font-weight:900;font-size:14.5px;padding:11px 12px;text-align:left}
+.bigbtn.primary{background:var(--red);color:#fff;border-color:#ff8a7a;text-align:center}
+.bigbtn.teal{background:var(--teal);color:#fff;border-color:#4fd8c8;text-align:center}
+.bigbtn.gold{background:var(--sun);color:#3a2a00;border-color:#ffe08a;text-align:center}
+.bigbtn.danger{background:#5a120e;color:#ffd9d3;border-color:#a33}
+.bigbtn small{display:block;color:inherit;opacity:.82;font-weight:700;margin-top:2px;line-height:1.35}
+.bigbtn:active{transform:scale(.98)}
+.bigbtn:disabled{opacity:.45;cursor:not-allowed}
+.slot{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:9px;margin-top:9px;flex-wrap:wrap}
+.slot input[type=text]{flex:1;min-width:120px;font:inherit;font-weight:900;padding:10px;border-radius:11px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink)}
+.slot .meta{width:100%;color:var(--muted);font-size:12.5px;font-weight:800}
+.slot button{border-radius:11px;border:1.5px solid var(--line);background:var(--chip);font-weight:900;padding:8px 12px}
+textarea{width:100%;min-height:80px;font:inherit;font-size:12.5px;font-weight:700;padding:10px;border-radius:13px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);resize:vertical}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:900;padding:10px 2px;cursor:pointer}
+label.chk input{width:24px;height:24px;accent-color:var(--teal)}
+.faction,.mission,.edict{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:11px 13px;margin-top:9px}
+.faction .ic,.mission .ic{font-size:27px}
+.faction .tx,.mission .tx,.edict .tx{flex:1;min-width:0}
+.faction b,.mission b,.edict b{display:block;font-size:15px}
+.faction small,.mission small,.edict small{color:var(--muted);font-weight:700;line-height:1.35;display:block}
+.faction .pct{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;min-width:58px;text-align:right}
+.mission.done{border-color:var(--good)}
+.mission .rew{font-weight:900;color:var(--sun);white-space:nowrap}
+.edict button{border-radius:12px;border:2px solid var(--line);background:var(--chip);font-weight:900;padding:9px 12px;white-space:nowrap}
+.edict button.on{background:var(--sun);color:#3a2a00;border-color:#ffe08a}
+.edict button:disabled{opacity:.45}
+.helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.helpgrid div{background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700;font-size:13.5px;line-height:1.4}
+.helpgrid b{color:var(--sun)}
+.policy{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:9px}
+.policy b{flex:1;min-width:130px}
+.policy .seg button{padding:8px 11px}
+#pinGate{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#7d1616 0,#a51f1f 26%,#0d2b2e 27%,#0a2224 100%);display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .35s}
+#pinGate.unlocked{opacity:0;pointer-events:none}
+.pin-card{background:var(--panel);border:2px solid var(--sun);border-radius:24px;box-shadow:var(--shadow);width:100%;max-width:360px;padding:26px 24px 22px;text-align:center}
+.pin-flag{width:52px;height:36px;border-radius:5px;overflow:hidden;margin:0 auto 14px;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.pin-flag i{flex:1}.pin-flag i:nth-child(1){background:#17b6a6}.pin-flag i:nth-child(2){background:#fff7e6}.pin-flag i:nth-child(3){background:#e33b3b}
+.pin-card h1{margin:0;font-size:30px;line-height:1}
+.pin-sub{margin:4px 0 0;font-weight:900;color:var(--sun);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.pin-hint{margin:14px 0 0;color:var(--muted);font-weight:700;font-size:14px;line-height:1.45}
+#pinInput{width:100%;margin-top:16px;font:inherit;font-size:30px;font-weight:900;letter-spacing:.55em;text-align:center;text-indent:.55em;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink);outline:none}
+#pinInput:focus{border-color:var(--sun)}
+#pinError{min-height:20px;margin:8px 0 0;color:var(--bad);font-weight:900;font-size:13.5px}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.pin-pad button{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);font-weight:900;font-size:20px}
+.pin-pad button:active{transform:scale(.95);background:var(--red);border-color:#ffb3ab}
+.pin-pad button.pin-util{font-size:16px;color:var(--muted)}
+#pinSubmit{width:100%;margin-top:12px;min-height:52px;border-radius:14px;border:2px solid #ff8a7a;background:var(--red);color:#fff;font-weight:900;font-size:16px}
+#pinSubmit:active{transform:scale(.98)}
+.pin-card.shake{animation:pinShake .4s}
+@keyframes pinShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#pinGate{transition:none}.pin-card.shake{animation:none}}
+@media (max-width:820px){
+  main{flex-direction:column}
+  aside{width:auto;height:40dvh;border-left:none;border-top:2px solid var(--line)}
+  header{gap:5px;padding:6px 7px}
+  .title b{font-size:15px}.title small{font-size:9px}
+  .flag{width:27px;height:19px}
+  .hbtn{padding:5px 8px;font-size:12px}
+  .stats{order:3;flex-basis:100%;gap:4px}
+  .stat{font-size:11.5px;padding:2px 7px}.stat small{font-size:10px}
+  .tools{max-width:84%;gap:5px;top:6px;left:6px}
+  .tbtn{padding:6px 8px;font-size:12.5px;border-radius:11px}
+  .seg button{padding:6px 7px;font-size:12px}
+  #selinfo{max-width:68%;font-size:12px;padding:6px 9px;left:6px;bottom:6px}
+  #zoomctl{right:6px;bottom:6px}#zoomctl button{width:42px;height:42px}
+  #alerts{top:142px;right:6px;max-width:72%}
+  .alert{font-size:12px;padding:6px 9px}.alert:nth-child(n+3){display:none}
+  #approvalBox{padding:6px 10px 0}#factionMini{display:none}
+  #tabs{gap:5px;padding:7px 8px 2px}.tab{padding:6px 9px;font-size:12px}
+  .helpgrid{grid-template-columns:1fr}
+  .modal{padding:14px}.modal h2{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="pin-card" id="pinCard">
+    <div class="pin-flag" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 id="pinTitle">El Presidente</h1>
+    <p class="pin-sub">Ilha de Santa Maré</p>
+    <p class="pin-hint">🔒 Acesso restrito, Presidente.<br>Digite a senha de 4 dígitos para entrar.</p>
+    <form id="pinForm" autocomplete="off">
+      <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Senha de 4 dígitos" placeholder="••••">
+      <p id="pinError" role="alert" aria-live="polite"></p>
+      <div class="pin-pad" id="pinPad">
+        <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+        <button type="button" class="pin-util" id="pinClear" aria-label="Limpar senha">C</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" class="pin-util" id="pinBack" aria-label="Apagar último dígito">⌫</button>
+      </div>
+      <button type="submit" id="pinSubmit">🔓 Entrar</button>
+    </form>
+  </div>
+</div>
+<header inert>
+  <div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="title"><b id="islandName">Santa Maré</b><small>El Presidente</small></div>
+  <div class="stats" id="stats"></div>
+  <button class="hbtn gold" id="btnEdicts">📜 Editos</button>
+  <button class="hbtn" id="btnFactions">✊ Facções</button>
+  <button class="hbtn" id="btnMissions">🎯 Objetivos</button>
+  <button class="hbtn" id="btnSound" aria-pressed="false">🔇</button>
+  <button class="hbtn" id="btnHelp" aria-label="Como jogar">?</button>
+  <button class="hbtn" id="btnMenu">☰ Ilha</button>
+</header>
+<main inert>
+  <section id="stage">
+    <canvas id="game"></canvas>
+    <div class="tools">
+      <button class="tbtn teal" id="toolMove">✋ Mover</button>
+      <button class="tbtn" id="toolBuild">🏗️ Construir</button>
+      <button class="tbtn" id="toolDemolish">🧨 Demolir</button>
+      <button class="tbtn" id="btnUndo">↩️</button>
+      <div class="seg" id="brushSeg" title="Tamanho do pincel">
+        <button data-brush="1" class="on">Pincel 1</button><button data-brush="3">3</button><button data-brush="5">5</button>
+      </div>
+      <div class="seg" id="speedSeg" title="Velocidade">
+        <button data-speed="0">⏸</button><button data-speed="1" class="on">▶</button><button data-speed="3">⏩</button>
+      </div>
+      <button class="tbtn teal" id="btnDayNight">🌗 Auto</button>
+    </div>
+    <div id="alerts"></div>
+    <div id="selinfo"></div>
+    <div id="zoomctl"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button></div>
+    <div id="toast"></div>
+  </section>
+  <aside>
+    <div id="approvalBox">
+      <div class="rowline"><span>❤️ Aprovação do povo</span><span id="approvalPct">—</span></div>
+      <div class="bar"><i id="approvalBar" style="width:50%"></i></div>
+    </div>
+    <div id="factionMini"></div>
+    <nav id="tabs"></nav>
+    <div id="items"></div>
+    <div id="panelhint">Clique numa construção e depois no mapa (arraste para pintar estradas e terreno). Teclas: B construir · D demolir · E editos · F facções · J jornal · espaço pausa. Fazendas e fábricas exportam pelo porto; hotéis enchem o tesouro — e a conta secreta, se o Presidente quiser.</div>
+  </aside>
+</main>
+
+<div class="overlay" id="helpOverlay"><div class="modal">
+  <h2>🌴 Viva, El Presidente!</h2>
+  <p>Você comanda <b id="helpIsland">Santa Maré</b>, uma ilha caribenha em 1950. Construa, exporte rum e charutos, receba turistas, agrade (ou reprima) as facções e sobreviva às eleições. No fim, o que conta é o tamanho da sua <b>conta secreta</b>.</p>
+  <div class="helpgrid">
+    <div><b>💰 Dinheiro:</b> fazendas → fábricas de rum/charuto → porto exporta. Hotéis e cassino trazem turistas. Impostos rendem, salários e manutenção custam.</div>
+    <div><b>✊ Facções:</b> capitalistas, comunistas, religiosos, militares, ambientalistas e nacionalistas. Cada um quer uma ilha diferente — veja em ✊ Facções.</div>
+    <div><b>📜 Editos:</b> lei marcial, proibição do rum, imprensa livre, desvio para a conta secreta, ajuda dos EUA ou da URSS… tudo tem preço político.</div>
+    <div><b>🗳️ Eleições:</b> a cada 5 anos. Com aprovação baixa, você pode fraudar, cancelar — ou cair. Quartéis seguram rebeliões e golpes.</div>
+    <div><b>🏗️ Construir (PC):</b> escolha a peça ao lado e clique/arraste no mapa. Scroll = zoom, arrastar com botão do meio/direito ou tecla M = mover câmera. B/D/E/F/J/O são atalhos.</div>
+    <div><b>💾 Guardar:</b> em ☰ Ilha você salva em 3 espaços e exporta um código para continuar depois.</div>
+  </div>
+  <div class="row"><button class="bigbtn primary" id="btnStart">▶ Assumir o palácio</button></div>
+</div></div>
+
+<div class="overlay" id="factionsOverlay"><div class="modal">
+  <h2>✊ As facções da ilha</h2>
+  <p>A aprovação geral é a média das facções com o humor do povo. Facção abaixo de 30% vira problema: greve, rebelião ou golpe.</p>
+  <div id="factionList"></div>
+  <div class="row"><button class="bigbtn primary" data-close>Voltar ao palácio</button></div>
+</div></div>
+
+<div class="overlay" id="edictsOverlay"><div class="modal">
+  <h2>📜 Editos &amp; política</h2>
+  <p>Decrete, Presidente. Editos ativos custam por mês e mexem com as facções enquanto durarem.</p>
+  <div id="policyBox"></div>
+  <div id="edictList"></div>
+  <h2 style="font-size:20px;margin-top:16px">🌎 Potências estrangeiras</h2>
+  <div id="foreignBox"></div>
+  <div class="row"><button class="bigbtn primary" data-close>Voltar ao palácio</button></div>
+</div></div>
+
+<div class="overlay" id="missionsOverlay"><div class="modal">
+  <h2>🎯 Objetivos do regime</h2>
+  <p>Metas com recompensa para o tesouro (ou para a conta secreta, quando indicado).</p>
+  <div id="missionList"></div>
+  <div class="row"><button class="bigbtn primary" data-close>Voltar ao palácio</button></div>
+</div></div>
+
+<div class="overlay" id="menuOverlay"><div class="modal">
+  <h2>☰ Sua ilha</h2>
+  <p>Nome da ilha:</p>
+  <div class="slot" style="margin-top:0"><input type="text" id="nameInput" maxlength="24" value="Santa Maré"><button id="btnRename">Renomear</button></div>
+  <label class="chk"><input type="checkbox" id="freeMode"> Modo livre — tesouro infinito, sem falência</label>
+  <div id="scoreBox"></div>
+  <h2 style="font-size:20px;margin-top:10px">💾 Espaços salvos</h2>
+  <div id="slots"></div>
+  <h2 style="font-size:20px;margin-top:16px">🔁 Código da ilha</h2>
+  <p>Exporte o código e guarde onde quiser. Cole um código aqui para carregar aquela ilha.</p>
+  <textarea id="codeBox" placeholder="Cole o código da ilha aqui…"></textarea>
+  <div class="row">
+    <button class="bigbtn teal" id="btnExport">📋 Exportar código</button>
+    <button class="bigbtn" id="btnImport">📥 Importar código</button>
+    <button class="bigbtn" id="btnPhoto">📸 Baixar foto (PNG)</button>
+  </div>
+  <h2 style="font-size:20px;margin-top:16px">🗺️ Novo regime</h2>
+  <div class="row">
+    <button class="bigbtn" id="btnRandom">🎲 Ilha desenvolvida</button>
+    <button class="bigbtn" id="btnNewTerrain">🏝️ Ilha nova (só o palácio)</button>
+    <button class="bigbtn danger" id="btnNewCity">🗑️ Recomeçar do zero</button>
+  </div>
+  <div class="row"><button class="bigbtn primary" data-close>Voltar ao palácio</button></div>
+</div></div>
+
+<div class="overlay" id="eventOverlay"><div class="modal">
+  <h2 id="eventTitle">Evento</h2>
+  <p id="eventText"></p>
+  <div class="row" id="eventChoices" style="flex-direction:column"></div>
+</div></div>
+
+<script>
+"use strict";
+/* ================= Catálogo da ilha ================= */
+const CATS=[
+ {id:"terreno",label:"🌿 Terreno & vias"},
+ {id:"governo",label:"🏛️ Governo"},
+ {id:"moradia",label:"🏠 Moradia"},
+ {id:"agro",label:"🍌 Agricultura"},
+ {id:"industria",label:"🏭 Indústria"},
+ {id:"turismo",label:"🏨 Turismo"},
+ {id:"servicos",label:"⛪ Serviços"},
+ {id:"natureza",label:"🌴 Natureza"},
+];
+/* terreno: 0 grama 1 areia 2 água 3 terra 4 praça */
+const ITEMS=[
+ {id:"t_grama",cat:"terreno",name:"Grama",cost:5,kind:"terrain",terr:0,desc:"Pinte de verde: base das construções."},
+ {id:"t_areia",cat:"terreno",name:"Areia / praia",cost:5,kind:"terrain",terr:1,desc:"Praia para porto, quiosques e hotéis."},
+ {id:"t_agua",cat:"terreno",name:"Mar / lago",cost:8,kind:"terrain",terr:2,desc:"Água. Estrada sobre o mar vira ponte; barcos aparecem."},
+ {id:"t_terra",cat:"terreno",name:"Terra batida",cost:5,kind:"terrain",terr:3,desc:"Chão de terra, bom para fazendas e minas."},
+ {id:"t_praca",cat:"terreno",name:"Praça",cost:25,kind:"terrain",terr:4,desc:"Praça com bancos: o povo passeia e aprova."},
+ {id:"road",cat:"terreno",name:"Estrada",cost:50,kind:"road",road:1,desc:"Arraste para desenhar. Sem estrada perto, casa e emprego não funcionam."},
+ {id:"avenue",cat:"terreno",name:"Avenida",cost:110,kind:"road",road:2,desc:"Avenida larga com palmeiras no canteiro."},
+ /* governo */
+ {id:"palacio",cat:"governo",name:"Palácio presidencial",cost:9000,kind:"palace",size:2,jobs:18,power:10,maint:70,h:64,color:"#f6e8c8",roof:"#a51f1f",desc:"Sua casa, seu escritório, seu bunker. Nacionalistas adoram."},
+ {id:"quartel",cat:"governo",name:"Quartel",cost:6500,kind:"barracks",jobs:26,power:8,maint:80,h:44,color:"#7d8b5e",roof:"#4c5a38",desc:"26 soldados. Segura rebelião e golpe — e agrada os militares."},
+ {id:"delegacia",cat:"governo",name:"Delegacia",cost:3800,kind:"shop",jobs:16,power:6,maint:45,h:40,color:"#cfdbe8",roof:"#274b73",sign:"#274b73",sym:"★",desc:"Polícia na rua: ordem e aprovação."},
+ {id:"estatua",cat:"governo",name:"Estátua do Presidente",cost:4200,kind:"statue",maint:12,h:78,happy:3,desc:"Você, em bronze, apontando para o futuro. Nacionalistas +."},
+ {id:"banco",cat:"governo",name:"Banco offshore",cost:11000,kind:"bank",jobs:12,power:12,maint:60,h:58,color:"#e8e2d0",roof:"#8a6a1f",sym:"$",desc:"Capitalistas +. A conta secreta rende juros todo mês."},
+ {id:"radio",cat:"governo",name:"Rádio oficial",cost:5200,kind:"radio",jobs:10,power:16,maint:50,h:92,desc:"Propaganda 24h: aprovação sobe devagar. Imprensa livre? Nem pensar."},
+ {id:"porto",cat:"governo",name:"Porto de exportação",cost:9500,kind:"port",size:2,jobs:30,power:14,maint:90,h:52,color:"#d9c9a8",roof:"#8a4b2f",desc:"Na areia, à beira do mar. Sem porto, exportação vale metade; imigrantes chegam por aqui."},
+ /* moradia */
+ {id:"barraco",cat:"moradia",name:"Barraco",cost:350,kind:"shack",cap:8,power:1,maint:1,h:22,color:"#c9a877",roof:"#8a6a45",qual:1,desc:"8 moradores. Barato, mas comunistas e religiosos reclamam."},
+ {id:"casa",cat:"moradia",name:"Casa colonial",cost:1100,kind:"house",cap:10,power:2,maint:4,h:30,color:"#fdeeda",roof:"#c6533a",qual:2,desc:"10 moradores, varanda e rede na sombra."},
+ {id:"apartamento",cat:"moradia",name:"Apartamentos",cost:6800,kind:"tower",cap:70,power:20,maint:40,h:92,color:"#dfe7ee",roof:"#5b7a99",qual:2,desc:"70 moradores. Moradia digna em massa agrada comunistas."},
+ {id:"mansao",cat:"moradia",name:"Mansão",cost:9000,kind:"house",cap:12,power:8,maint:30,h:42,color:"#fff6e0",roof:"#7b3f2a",qual:3,desc:"12 moradores ricos. Capitalistas aprovam; comunistas, nem tanto."},
+ /* agricultura */
+ {id:"faz_banana",cat:"agro",name:"Fazenda de banana",cost:1600,kind:"farm",size:2,jobs:16,maint:14,export:210,crop:"#7ec850",desc:"Exporta banana. 16 empregos no campo."},
+ {id:"faz_cana",cat:"agro",name:"Plantação de cana",cost:1800,kind:"farm",size:2,jobs:18,maint:16,export:240,crop:"#a8d84e",desc:"Cana para açúcar — e para a destilaria de rum render mais."},
+ {id:"faz_cafe",cat:"agro",name:"Fazenda de café",cost:2600,kind:"farm",size:2,jobs:16,maint:22,export:380,crop:"#4e7a3a",desc:"Café de exportação, preço alto no mercado mundial."},
+ {id:"faz_tabaco",cat:"agro",name:"Plantação de tabaco",cost:2400,kind:"farm",size:2,jobs:16,maint:20,export:340,crop:"#5e9e4e",desc:"Tabaco para a fábrica de charutos render mais."},
+ {id:"faz_gado",cat:"agro",name:"Fazenda de gado",cost:3000,kind:"ranch",size:2,jobs:12,maint:26,export:330,crop:"#b5d97a",desc:"Gado e leite. Ambientalistas torcem o nariz."},
+ /* indústria */
+ {id:"rum",cat:"industria",name:"Destilaria de rum",cost:7500,kind:"factory",size:2,jobs:34,power:22,maint:80,export:980,color:"#e8d3ae",roof:"#8a3b2a",sym:"🍾",desc:"Rum de Santa Maré para o mundo. Com cana na ilha, exporta ainda mais."},
+ {id:"charuto",cat:"industria",name:"Fábrica de charutos",cost:6800,kind:"factory",size:2,jobs:38,power:16,maint:70,export:880,color:"#e3cfae",roof:"#6e4a2f",sym:"🚬",desc:"Charutos enrolados à mão. Com tabaco na ilha, rende mais."},
+ {id:"conserva",cat:"industria",name:"Fábrica de conservas",cost:5600,kind:"factory",size:2,jobs:36,power:20,maint:62,export:720,color:"#d8e2e8",roof:"#3d6e9e",sym:"🥫",desc:"Abacaxi e peixe enlatados para exportação."},
+ {id:"serraria",cat:"industria",name:"Serraria",cost:4200,kind:"factory",jobs:24,power:14,maint:44,export:520,color:"#d9b98a",roof:"#7a5230",sym:"🪵",desc:"Madeira tropical. Ambientalistas odeiam."},
+ {id:"mina",cat:"industria",name:"Mina",cost:8200,kind:"mine",size:2,jobs:32,power:24,maint:95,export:1150,desc:"Minério e pedras preciosas. Lucro alto, natureza chorando."},
+ {id:"gerador",cat:"industria",name:"Gerador a diesel",cost:6000,kind:"power",jobs:8,power:-240,maint:70,h:48,color:"#c8ccd2",roof:"#5a626c",desc:"Gera 240 de energia. Fumaça preta, luz acesa."},
+ /* turismo */
+ {id:"hotel",cat:"turismo",name:"Hotel de praia",cost:10500,kind:"tower",jobs:42,power:34,maint:95,h:100,color:"#fdeeda",roof:"#17b6a6",sign:"#ffc53d",sym:"★",tourism:780,desc:"Turistas americanos com dólares. Perto da praia rende mais."},
+ {id:"cassino",cat:"turismo",name:"Cassino",cost:13000,kind:"casino",size:2,jobs:48,power:40,maint:120,h:56,color:"#2a2438",roof:"#17121f",sign:"#e33b3b",sym:"♦",tourism:1150,desc:"Roleta e shows. Capitalistas amam; religiosos pregam contra."},
+ {id:"cabare",cat:"turismo",name:"Bar & cabaré",cost:3600,kind:"shop",jobs:18,power:10,maint:36,h:36,color:"#33222e",roof:"#1d1219",sign:"#ff5e8a",sym:"♪",tourism:340,happy:3,desc:"Música, rum e dança até de madrugada."},
+ {id:"quiosque",cat:"turismo",name:"Quiosque de praia",cost:900,kind:"kiosk",jobs:6,power:2,maint:8,h:24,tourism:120,happy:2,desc:"Água de coco na areia. Pode ir na praia."},
+ {id:"marina",cat:"turismo",name:"Marina",cost:7200,kind:"port",size:2,jobs:18,power:10,maint:64,h:40,color:"#e8f2f2",roof:"#177e8a",tourism:520,desc:"Iates de milionários ancorados na sua ilha. Na areia, à beira do mar."},
+ /* serviços */
+ {id:"igreja",cat:"servicos",name:"Igreja",cost:3200,kind:"church",jobs:8,power:4,maint:30,h:66,color:"#fff6e0",roof:"#a51f1f",happy:4,desc:"Missa de domingo. Religiosos aprovam."},
+ {id:"catedral",cat:"servicos",name:"Catedral",cost:14000,kind:"church",size:2,jobs:20,power:10,maint:110,h:118,color:"#f6ecd4",roof:"#7d1616",happy:8,desc:"Torres que se veem do mar. Religiosos em êxtase."},
+ {id:"escola",cat:"servicos",name:"Escola",cost:4200,kind:"shop",jobs:22,power:10,maint:55,h:40,color:"#ffe9b8",roof:"#2e7db8",sign:"#2e7db8",sym:"✎",happy:5,desc:"Educação para os filhos da ilha. Comunistas aprovam."},
+ {id:"clinica",cat:"servicos",name:"Clínica",cost:5800,kind:"shop",jobs:30,power:18,maint:85,h:52,color:"#f4f7f7",roof:"#d64545",sign:"#d64545",sym:"✚",happy:6,desc:"Saúde pública: aprovação e povo vivo."},
+ {id:"hospital",cat:"servicos",name:"Hospital",cost:13500,kind:"tower",jobs:64,power:42,maint:170,h:88,color:"#f4f7f7",roof:"#d64545",sign:"#d64545",sym:"✚",happy:9,desc:"Hospital completo, orgulho do regime."},
+ {id:"mercado",cat:"servicos",name:"Mercado",cost:2600,kind:"market",jobs:20,power:6,maint:30,h:30,happy:3,desc:"Feira livre: comida, emprego e fofoca política."},
+ /* natureza */
+ {id:"palmeira",cat:"natureza",name:"Palmeira",cost:70,kind:"palm",maint:0,h:42,happy:1,desc:"Sombra caribenha. Vai bem na areia."},
+ {id:"arvore",cat:"natureza",name:"Árvore",cost:60,kind:"tree",maint:0,h:34,happy:1,desc:"Plante arrastando para fazer um bosque."},
+ {id:"parque",cat:"natureza",name:"Parque",cost:1000,kind:"park",maint:10,h:30,happy:6,desc:"Verde no meio da cidade. Ambientalistas +."},
+ {id:"floresta",cat:"natureza",name:"Floresta tropical",cost:400,kind:"forest",maint:2,h:46,happy:3,desc:"Mata fechada, lar dos papagaios da ilha."},
+ {id:"pedra",cat:"natureza",name:"Morro / pedra",cost:200,kind:"rock",maint:0,h:42,happy:2,desc:"Relevo para o cartão-postal da ilha."},
+];
+const BYID={}; ITEMS.forEach(i=>BYID[i.id]=i);
+const GRID=38, TILE_W=64, TILE_H=32;
+const MONTHS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+/* ================= Facções ================= */
+const FACTIONS=[
+ {id:"cap",ic:"💼",name:"Capitalistas",want:"Hotéis, cassino, banco, fábricas e imposto baixo. Odeiam salário alto e estatização."},
+ {id:"com",ic:"✊",name:"Comunistas",want:"Moradia digna, escola, clínica, salário alto e imposto sobre os ricos. Odeiam mansões e cassino."},
+ {id:"rel",ic:"⛪",name:"Religiosos",want:"Igrejas, catedral e proibição do rum. Odeiam cassino, cabaré e imprensa livre demais."},
+ {id:"mil",ic:"🎖️",name:"Militares",want:"Quartéis, lei marcial, serviço militar e salário em dia. Odeiam cortes e anistia a rebeldes."},
+ {id:"amb",ic:"🌿",name:"Ambientalistas",want:"Parques, floresta e proteção ambiental. Odeiam mina, serraria, gado e fumaça."},
+ {id:"nac",ic:"🇨🇺",name:"Nacionalistas",want:"Palácio, estátua, rádio oficial e nada de entregar a ilha a estrangeiros. Ajuda externa os irrita."},
+];
+/* ================= Arquivo da Ilha: casos reais =================
+   Status jurídico sempre explícito: condenado ≠ investigado ≠ anulado. */
+const ARCHIVE=[
+ {year:"2005 · Brasil",title:"Mensalão — compra de apoio no Congresso",status:"CONDENADO",cls:"cond",
+  text:"No escândalo do Mensalão, o STF condenou, na Ação Penal 470, José Dirceu, José Genoino e Delúbio Soares por corrupção ativa ligada à compra de apoio parlamentar ao governo. É o caso clássico do “dinheiro para votar com o governo” — no jogo, vira a carta do “mensalinho do Congresso”.",
+  source:"STF — Ação Penal 470",url:"https://noticias.stf.jus.br/postsnoticias/ap-470-stf-fixa-penas-do-nucleo-politico-e-inicia-analise-de-dosimetria-quanto-ao-nucleo-financeiro/"},
+ {year:"2003–2012 · Brasil/EUA",title:"Petrolão — contratos inflados na Petrobras",status:"ACORDO / DEVOLUÇÃO",cls:"acordo",
+  text:"A SEC (órgão de mercado dos EUA) concluiu que executivos da Petrobras e empreiteiras inflaram contratos em bilhões de dólares e pagaram propinas normalmente de 1% a 3% a executivos, políticos e partidos. A Petrobras concordou com US$ 933 milhões de devolução/juros e multa de US$ 853 milhões, com compensações entre autoridades. No jogo: o contrato inflado da “Petrolífera Estatal”.",
+  source:"SEC (EUA) — comunicado 2018-215",url:"https://www.sec.gov/news/press-release/2018-215"},
+ {year:"2016 · Brasil/EUA/Suíça",title:"Odebrecht e Braskem — o “departamento de propina”",status:"CULPA ADMITIDA EM ACORDO",cls:"acordo",
+  text:"Odebrecht e Braskem se declararam culpadas nos Estados Unidos e aceitaram pelo menos US$ 3,5 bilhões em penalidades globais (EUA, Brasil e Suíça) por subornar agentes públicos em vários países. O Departamento de Justiça americano chamou a unidade interna que pagava as propinas de “departamento de propina”. No jogo: a empreiteira que oferece “facilitar” suas obras.",
+  source:"Departamento de Justiça dos EUA (DOJ)",url:"https://www.justice.gov/archives/opa/pr/odebrecht-and-braskem-plead-guilty-and-agree-pay-least-35-billion-global-penalties-resolve"},
+ {year:"2021 · Brasil",title:"Lula e a Lava Jato — condenações anuladas",status:"ANULADO PELO STF",cls:"anulado",
+  text:"Lula chegou a ser condenado nos casos do triplex e do sítio, mas em 2021 o STF anulou essas condenações por incompetência da Vara de Curitiba e declarou o juiz Sergio Moro suspeito no caso do triplex. Portanto, ele não tem condenação válida nesses casos. No jogo, é o lembrete de que manchete não é sentença — e de que processo anulado não é culpa provada.",
+  source:"STF — anulação das condenações",url:"https://portal.stf.jus.br/noticias/verNoticiaDetalhe.asp?idConteudo=464190&ori=1"},
+ {year:"2016 · Brasil",title:"Dilma Rousseff — impeachment fiscal, não condenação por corrupção",status:"SEM CONDENAÇÃO POR CORRUPÇÃO",cls:"anulado",
+  text:"Dilma sofreu impeachment por infrações fiscais/orçamentárias (as “pedaladas”). Isso não é uma condenação criminal por corrupção. No jogo, impeachment é risco político quando o escândalo e a impopularidade se somam — não um atestado de culpa.",
+  source:"Registro histórico do impeachment de 2016",url:"https://portal.stf.jus.br/noticias/verNoticiaDetalhe.asp?idConteudo=464190&ori=1"},
+ {year:"Contexto",title:"Quem governou por mais tempo após a ditadura?",status:"CONTEXTO",cls:"contexto",
+  text:"Depois do fim da ditadura, Lula é o presidente com maior tempo acumulado no cargo (2003–2011 e desde 2023; Fernando Henrique Cardoso teve 8 anos). O PT governou continuamente de 2003 a 2016, com Lula e Dilma. É desse período longo de poder que saem os casos deste arquivo — poder longo, fiscalização fraca e dinheiro público são a receita que o jogo satiriza.",
+  source:"Arquivo da Ilha — contexto histórico",url:"https://noticias.stf.jus.br/postsnoticias/ap-470-stf-fixa-penas-do-nucleo-politico-e-inicia-analise-de-dosimetria-quanto-ao-nucleo-financeiro/"},
+];
+/* ================= Editos ================= */
+const EDICTS=[
+ {id:"lei_marcial",ic:"🎖️",name:"Lei marcial",cost:260,desc:"Soldados nas ruas: rebelião quase impossível. Militares +, povo −.",fx:{mil:10,com:-8,cap:-3}},
+ {id:"conta_secreta",ic:"🏦",name:"Desviar p/ conta secreta",cost:0,desc:"15% das exportações e do turismo vão direto para sua conta na Suíça. Se descobrirem… escândalo.",fx:{}},
+ {id:"proibicao",ic:"🚫",name:"Proibição do rum",cost:60,desc:"Lei seca: religiosos felizes, bares e turistas furiosos. Turismo −35%.",fx:{rel:12,cap:-6}},
+ {id:"imprensa",ic:"📰",name:"Imprensa livre",cost:40,desc:"Jornais podem criticar você. Capitalistas e povo +, mas escândalos vazam mais rápido.",fx:{cap:8,rel:-4,mil:-5,nac:-5}},
+ {id:"servico_militar",ic:"🪖",name:"Serviço militar obrigatório",cost:150,desc:"Todo jovem de farda. Militares e nacionalistas +, comunistas −.",fx:{mil:10,nac:6,com:-7}},
+ {id:"protecao_amb",ic:"🌿",name:"Proteção ambiental",cost:120,desc:"Mina e serraria exportam 40% menos. Ambientalistas em festa.",fx:{amb:14,cap:-5}},
+ {id:"banquete",ic:"🍽️",name:"Banquete no palácio",cost:0,one:2500,desc:"Jantar de gala para os líderes das facções: todas +4 na hora. (uso único, pode repetir)",fx:{}},
+ {id:"prender",ic:"🔒",name:"Prender líderes da oposição",cost:0,one:1800,desc:"Rebelião e escândalo esfriam, mas a aprovação cai e a imprensa internacional reclama.",fx:{mil:5,com:-8,cap:-4}},
+ {id:"anistia",ic:"🕊️",name:"Anistia geral",cost:0,one:1500,desc:"Perdoa rebeldes e presos políticos: povo +, militares furiosos.",fx:{com:7,rel:5,mil:-9}},
+ {id:"eleicao_antecipada",ic:"🗳️",name:"Convocar eleição agora",cost:0,one:0,desc:"Confiante, Presidente? Antecipa a eleição para este mês.",fx:{}},
+];
+/* ================= Estado ================= */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function hash(x,y,s){let h=Math.sin(x*127.1+y*311.7+(s||0)*74.7)*43758.5453;return h-Math.floor(h);}
+function fmt(n){return Math.round(n).toLocaleString("pt-BR");}
+function moneyFmt(n){return "$ "+fmt(n);}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+let S=null, cam={x:0,y:0,zoom:0.85};
+let locked=true; /* acesso somente com a senha de 4 dígitos */
+let tool="build", selItem=BYID.road, selCat="terreno", brush=1, speed=1, dayMode="auto";
+let hover=null, painting=false, panning=false, undoStack=[];
+let agents={cars:[],peds:[],boats:[]}, clouds=[];
+let stats=null, toastTimer=0, slots=[null,null,null], soundOn=false, audioCtx=null;
+let headlineTimer=0;
+
+function emptyGrid(){const g=[];for(let y=0;y<GRID;y++){const r=[];for(let x=0;x<GRID;x++)r.push({t:2,r:0,b:0});g.push(r);}return g;}
+function newState(name){
+  const factions={}; FACTIONS.forEach(f=>factions[f.id]=52);
+  return {name:name||"Santa Maré",money:55000,secret:0,free:false,
+    year:1950,month:0,time:9.5,grid:emptyGrid(),buildings:{},nextId:1,claimed:{},
+    factions:factions,approval:52,tax:1,wage:1,edicts:{},aidCool:{eua:0,urss:0},
+    scandal:8,monthsPlayed:0,nextElection:60,electionsWon:0,headlineIdx:0,
+    headline:"📰 Jornal da Ilha: novo Presidente assume Santa Maré prometendo “ordem, rum e progresso”."};
+}
+function inGrid(x,y){return x>=0&&y>=0&&x<GRID&&y<GRID;}
+function cell(x,y){return inGrid(x,y)?S.grid[y][x]:null;}
+function setHeadline(h){S.headline=h;const el=$("#headlineText");if(el)el.textContent=h;}
+function bumpFaction(id,d){S.factions[id]=clamp(S.factions[id]+d,2,98);}
+function bumpAll(d){FACTIONS.forEach(f=>bumpFaction(f.id,d));}
+
+/* ---------- geração da ilha ---------- */
+function genIsland(st,seed){
+  const rnd=mulberry(seed), cx=GRID/2-0.5, cy=GRID/2-0.5;
+  for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
+    const dx=(x-cx)/15.6, dy=(y-cy)/14.6;
+    const d=Math.sqrt(dx*dx+dy*dy)+Math.sin(Math.atan2(y-cy,x-cx)*3+seed)*0.055+ (hash(x,y,seed)-0.5)*0.05;
+    let t=2;
+    if(d<0.86)t=0; else if(d<0.97)t=1;
+    if(t===0&&hash(x,y,seed+4)>0.94)t=3;
+    st.grid[y][x].t=t;
+  }
+  // lagoa interior
+  for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
+    const lx=x-27.5,ly=y-10.5;
+    if(lx*lx/7+ly*ly/4<1)st.grid[y][x].t=2;
+    else if(lx*lx/12+ly*ly/8<1&&st.grid[y][x].t===0)st.grid[y][x].t=1;
+  }
+  return rnd;
+}
+function rawPlace(st,id,x,y,relax){
+  const it=BYID[id],sz=it.size||1;
+  if(x<0||y<0||x+sz>GRID||y+sz>GRID)return false;
+  for(let j=0;j<sz;j++)for(let i=0;i<sz;i++){
+    const c=st.grid[y+j][x+i];
+    if(c.b||c.r)return false;
+    if(!relax){
+      if(c.t===2)return false;
+      if(c.t===1&&!["quiosque","palmeira","porto","marina","pedra","hotel"].includes(id))return false;
+    }
+  }
+  const bid=st.nextId++;
+  st.buildings[bid]={id:bid,type:id,x:x,y:y,seed:Math.floor(Math.random()*99999),occ:0};
+  for(let j=0;j<sz;j++)for(let i=0;i<sz;i++)st.grid[y+j][x+i].b=bid;
+  return true;
+}
+function rawRoad(st,x,y,type){
+  if(!inGrid(x,y))return false;
+  const c=st.grid[y][x]; if(c.b)return false;
+  c.r=type||1; return true;
+}
+function roadLine(st,x0,y0,x1,y1,type){
+  let x=x0,y=y0; rawRoad(st,x,y,type);
+  while(x!==x1){x+=Math.sign(x1-x);rawRoad(st,x,y,type);}
+  while(y!==y1){y+=Math.sign(y1-y);rawRoad(st,x,y,type);}
+}
+function nearRoadIn(st,x,y,d){
+  for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){
+    const c=inGrid(x+i,y+j)?st.grid[y+j][x+i]:null;
+    if(c&&c.r)return true;
+  }return false;
+}
+function scatter(st,rnd,id,tries,filter){
+  for(let k=0;k<tries;k++){
+    const x=1+Math.floor(rnd()*(GRID-3)),y=1+Math.floor(rnd()*(GRID-3));
+    if(filter&&!filter(x,y))continue;
+    if(rawPlace(st,id,x,y))return true;
+  }return false;
+}
+function buildIsland(seed,full){
+  const st=newState(S?S.name:"Santa Maré");
+  const rnd=genIsland(st,seed);
+  // estradas: cruz central + anel
+  roadLine(st,19,7,19,31,2);
+  roadLine(st,7,19,31,19,2);
+  roadLine(st,13,10,13,28,1); roadLine(st,25,10,25,28,1);
+  roadLine(st,10,13,28,13,1); roadLine(st,10,25,28,25,1);
+  // praça central
+  for(let y=17;y<=21;y++)for(let x=17;x<=21;x++){
+    const c=st.grid[y][x]; if(!c.r&&c.t!==2)c.t=4;
+  }
+  rawPlace(st,"palacio",17,15,true);
+  rawPlace(st,"estatua",21,17,true);
+  rawPlace(st,"igreja",15,16,true);
+  rawPlace(st,"quartel",22,21,true)||rawPlace(st,"quartel",21,22,true);
+  // porto no sul (areia à beira-mar)
+  let portPlaced=false;
+  for(let y=GRID-4;y>GRID-12&&!portPlaced;y--)
+    for(let x=16;x<23&&!portPlaced;x++)
+      if(st.grid[y][x].t===1)portPlaced=rawPlace(st,"porto",x,y);
+  if(!portPlaced)rawPlace(st,"porto",18,29,true);
+  roadLine(st,19,25,19,31,1);
+  if(full){
+    const houses=["casa","casa","casa","barraco","casa","apartamento","casa","barraco","mansao","casa","casa","apartamento","barraco","casa","casa","casa"];
+    houses.forEach(id=>scatter(st,rnd,id,60,(x,y)=>x>9&&x<29&&y>9&&y<29&&nearRoadIn(st,x,y,1)));
+    ["faz_banana","faz_cana","faz_cafe","faz_tabaco"].forEach(id=>
+      scatter(st,rnd,id,90,(x,y)=>((x<12&&y>12)||(x>24&&y<16)||(x>23&&y>22))&&nearRoadIn(st,x,y,2)));
+    ["rum","charuto","conserva"].forEach(id=>
+      scatter(st,rnd,id,90,(x,y)=>y>23&&x>11&&x<27&&nearRoadIn(st,x,y,1)));
+    scatter(st,rnd,"hotel",80,(x,y)=>y>24&&nearRoadIn(st,x,y,2));
+    scatter(st,rnd,"cabare",60,(x,y)=>nearRoadIn(st,x,y,1)&&x>13&&x<26);
+    scatter(st,rnd,"mercado",60,(x,y)=>nearRoadIn(st,x,y,1));
+    scatter(st,rnd,"escola",60,(x,y)=>nearRoadIn(st,x,y,1));
+    scatter(st,rnd,"clinica",60,(x,y)=>nearRoadIn(st,x,y,1));
+    scatter(st,rnd,"delegacia",60,(x,y)=>nearRoadIn(st,x,y,1));
+    scatter(st,rnd,"gerador",80,(x,y)=>x>26&&y>20);
+    scatter(st,rnd,"gerador",160,(x,y)=>x<15&&y<17&&nearRoadIn(st,x,y,2));
+    for(let k=0;k<7;k++)scatter(st,rnd,"quiosque",30,(x,y)=>st.grid[y][x].t===1);
+    st.money=42000;
+  }else{
+    ["casa","casa","barraco","casa","barraco"].forEach(id=>
+      scatter(st,rnd,id,60,(x,y)=>x>12&&x<27&&y>12&&y<27&&nearRoadIn(st,x,y,1)));
+    scatter(st,rnd,"faz_banana",80,(x,y)=>x<13&&y>14&&nearRoadIn(st,x,y,2));
+    scatter(st,rnd,"faz_cana",80,(x,y)=>x>23&&y>20&&nearRoadIn(st,x,y,2));
+    scatter(st,rnd,"mercado",60,(x,y)=>nearRoadIn(st,x,y,1));
+    scatter(st,rnd,"gerador",80,(x,y)=>x>25&&y>22);
+    st.money=65000;
+  }
+  // natureza
+  const nT=full?70:44;
+  for(let k=0;k<nT;k++){
+    const id=rnd()<0.45?"palmeira":rnd()<0.6?"arvore":"floresta";
+    scatter(st,rnd,id,8,(x,y)=>st.grid[y][x].t!==4);
+  }
+  scatter(st,rnd,"parque",40,(x,y)=>nearRoadIn(st,x,y,1));
+  for(let k=0;k<4;k++)scatter(st,rnd,"pedra",10,(x,y)=>x>27||y<9);
+  Object.values(st.buildings).forEach(b=>{
+    const it=BYID[b.type]; if(it.cap)b.occ=it.cap*0.62;
+  });
+  return st;
+}
+/* ---------- serialização ---------- */
+function serialize(st){
+  let terr="",roads=[];
+  for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
+    terr+=st.grid[y][x].t;
+    if(st.grid[y][x].r)roads.push(y*GRID+x+(st.grid[y][x].r===2?100000:0));
+  }
+  return {v:2,name:st.name,money:Math.round(st.money),secret:Math.round(st.secret),free:st.free,
+    year:st.year,month:st.month,terr:terr,roads:roads,claimed:st.claimed,factions:st.factions,
+    approval:Math.round(st.approval),tax:st.tax,wage:st.wage,edicts:st.edicts,aidCool:st.aidCool,
+    scandal:Math.round(st.scandal),monthsPlayed:st.monthsPlayed,nextElection:st.nextElection,
+    electionsWon:st.electionsWon,headline:st.headline,
+    b:Object.values(st.buildings).map(b=>[b.type,b.x,b.y,b.seed,Math.round(b.occ||0)])};
+}
+function deserialize(d){
+  if(!d||d.v!==2||typeof d.terr!=="string"||d.terr.length!==GRID*GRID)throw new Error("código inválido");
+  const st=newState(String(d.name||"Santa Maré").replace(/[<>&"']/g,"").slice(0,24)||"Santa Maré");
+  st.money=+d.money||0; st.secret=+d.secret||0; st.free=!!d.free;
+  st.year=+d.year||1950; st.month=clamp(+d.month||0,0,11); st.claimed=d.claimed||{};
+  if(d.factions)FACTIONS.forEach(f=>{if(d.factions[f.id]!=null)st.factions[f.id]=clamp(+d.factions[f.id],2,98);});
+  st.approval=clamp(+d.approval||52,2,98); st.tax=clamp(+d.tax||0,0,2); st.wage=clamp(+d.wage||0,0,2);
+  st.edicts=d.edicts||{}; st.aidCool=d.aidCool||{eua:0,urss:0};
+  st.scandal=clamp(+d.scandal||0,0,100); st.monthsPlayed=+d.monthsPlayed||0;
+  st.nextElection=+d.nextElection||60; st.electionsWon=+d.electionsWon||0;
+  if(d.headline)st.headline=String(d.headline).slice(0,220);
+  for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++)
+    st.grid[y][x].t=clamp(parseInt(d.terr[y*GRID+x],10)||0,0,4);
+  (d.roads||[]).forEach(v=>{
+    const av=v>=100000,idx=av?v-100000:v,x=idx%GRID,y=Math.floor(idx/GRID);
+    if(inGrid(x,y))st.grid[y][x].r=av?2:1;
+  });
+  (d.b||[]).forEach(a=>{
+    if(!BYID[a[0]])return;
+    const before=st.nextId;
+    if(rawPlace(st,a[0],a[1]|0,a[2]|0,true)){
+      const b=st.buildings[before]; b.seed=a[3]|0; b.occ=+a[4]||0;
+    }
+  });
+  return st;
+}
+function encodeCity(st){
+  const bytes=new TextEncoder().encode(JSON.stringify(serialize(st)));
+  let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return "SANTAMARE1."+btoa(bin);
+}
+function decodeCity(code){
+  code=String(code||"").trim();
+  if(code.startsWith("SANTAMARE1."))code=code.slice(11);
+  const bin=atob(code.replace(/\s+/g,""));
+  return deserialize(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))));
+}
+function pushUndo(){
+  undoStack.push(JSON.stringify(serialize(S)));
+  if(undoStack.length>30)undoStack.shift();
+}
+function doUndo(){
+  if(!undoStack.length){toast("Nada para desfazer, Presidente.");return;}
+  S=deserialize(JSON.parse(undoStack.pop()));
+  agents={cars:[],peds:[],boats:[]};
+  refreshAll(); toast("↩️ Desfeito. O Jornal da Ilha fingiu que não viu.");
+}
+/* Casos recentes (2025–2026) — investigação/denúncia/acordo, nunca condenação presumida */
+ARCHIVE.push(
+ {year:"2025–2026 · Brasil",title:"Banco Master e ministros do STF",status:"INVESTIGADO — SEM DECISÃO FINAL",cls:"invest",
+  text:"O Banco Central liquidou o Banco Master em 18/11/2025. A Operação Compliance Zero apura suposta fraude bilionária com carteiras fictícias (impacto estimado citado de R$ 12,2 bilhões) ligada a Daniel Vorcaro e à tentativa de venda ao BRB. Relatórios da Polícia Federal apontaram elementos para eventual investigação dos ministros Alexandre de Moraes, Dias Toffoli e Kassio Nunes Marques por vínculos com Vorcaro; o STF encerrou 2026 sem decidir se abrirá inquéritos contra eles. Sobre Moraes: contrato de cerca de R$ 129–131 milhões do Master com o escritório de sua esposa, Viviane Barci de Moraes — o escritório diz que prestou serviços jurídicos, com pareceres e reuniões, e não atuou em causas do Master no STF; Moraes nega irregularidade e acusou o relator André Mendonça de motivação política e abuso. Toffoli deixou a relatoria e declarou suspeição, após questionamentos sobre venda de participação em resort por familiares a fundo ligado a parente de Vorcaro. Nunes Marques foi citado por festas e supostos pagamentos do Master a um filho advogado. O caso atingiu governo e oposição — inclusive investigação envolvendo Flávio Bolsonaro, que nega irregularidades. Nada disso é condenação: é investigação em aberto.",
+  source:"Reuters (internacional) — STF decide sobre investigação de ministro",url:"https://www.reuters.com/business/finance/brazils-top-court-decide-unprecedented-probe-sitting-justice-2026-09-15/"},
+ {year:"2025–2026 · Brasil",title:"Banco Master — a fraude bilionária sob apuração",status:"INVESTIGADO",cls:"invest",
+  text:"A Reuters noticiou a abertura de sigilo da investigação sobre a suposta fraude multibilionária do Banco Master. No jogo, vira a carta do “Banco do Presidente quebrou”: você pode abrir o sigilo, socorrer o banco com dinheiro público ou deixar quebrar — cada escolha mexe com capitalistas, imprensa e risco institucional.",
+  source:"Reuters (internacional) — investigação do Master sem sigilo",url:"https://www.reuters.com/business/finance/brazilian-top-court-unseals-probe-into-multibillion-dollar-bank-fraud-2026-09-11/"},
+ {year:"2026 · Brasil",title:"STF encerra 2026 sem decidir sobre vínculos com o Master",status:"INVESTIGADO — PENDENTE",cls:"invest",
+  text:"Imprensa nacional registrou que o STF fechou 2026 sem decisões sobre o diretor da PF e sobre os vínculos de ministros com o Banco Master. Para o Arquivo da Ilha, é o exemplo perfeito de manchete gigante com desfecho jurídico ainda em aberto: selo INVESTIGADO até que haja decisão.",
+  source:"Portal das Rádios (nacional)",url:"https://portaldasradios.com.br/noticias/stf-encerra-2026-sem-decisoes-sobre-diretor-da-pf-e-vinculos-de-ministros-com-o-banco-master-1797805856582-984"},
+ {year:"2025–2026 · Brasil",title:"INSS — Operação Sem Desconto",status:"DENUNCIADO / INVESTIGADO — SEM CONDENAÇÕES",cls:"denunc",
+  text:"PF e CGU apuram descontos associativos não autorizados em aposentadorias e pensões: R$ 6,3 bilhões cobrados entre 2019 e 2024 sob análise, período que atravessa os governos Bolsonaro e Lula (estimativa citada de 64% em 2023–2024). Em abril de 2025 houve 211 buscas, afastamento do presidente do INSS, Alessandro Stefanutto, e suspensão dos descontos. Em dezembro de 2026, a PGR denunciou 20 pessoas (incluindo Stefanutto e José Carlos Oliveira) por organização criminosa, lavagem e inserção de dados falsos, com pelo menos R$ 736 milhões atribuídos ao núcleo Conafer/AAB. Denúncia é acusação formal, não condenação. No jogo, é a carta dos descontos dos aposentados — com a opção de devolver o dinheiro.",
+  source:"Ministério da Justiça / PF e CGU (oficial)",url:"https://www.gov.br/mj/pt-br/assuntos/noticias/pf-e-cgu-apuram-descontos-irregulares-em-beneficios-pagos-pelo-inss"},
+ {year:"2025 · Brasil",title:"INSS — governo detalha ações contra a fraude",status:"INVESTIGADO",cls:"invest",
+  text:"A CGU detalhou as ações do governo sobre a fraude contra aposentados do INSS, incluindo suspensão dos descontos e apuração dos valores. No jogo, devolver o dinheiro aos aposentados custa ao tesouro, mas derruba o risco de escândalo e sobe a aprovação.",
+  source:"CGU (oficial)",url:"https://www.gov.br/cgu/pt-br/assuntos/noticias/2025/04/ministro-da-cgu-detalha-acoes-do-governo-sobre-fraude-contra-o-inss"},
+ {year:"2025–2026 · Brasil",title:"Juscelino Filho e as emendas da Codevasf",status:"DENUNCIADO — ACEITAÇÃO PENDENTE NO STF",cls:"denunc",
+  text:"Ex-ministro das Comunicações do governo Lula, Juscelino Filho saiu do cargo em abril de 2025 após denúncia da PGR por organização criminosa, fraude em licitação, peculato e corrupção ativa em suposto desvio de emendas para pavimentação em Vitorino Freire (MA), cidade então governada pela irmã dele. A PF apontou indícios de pelo menos R$ 835,8 mil; os fatos investigados são anteriores ao ministério. Ele nega irregularidades, e o STF ainda não decidiu se aceita a denúncia. No jogo: a carta do ministro das emendas — afastar, defender ou investigar.",
+  source:"UOL Notícias (nacional)",url:"https://noticias.uol.com.br/politica/ultimas-noticias/2026/12/14/stf-adia-julgamento-que-pode-tornar-ex-ministro-reu-por-desvio-de-emendas.ghtm"},
+ {year:"2025 · Brasil",title:"Janones e a “rachadinha” — acordo homologado",status:"ADMITIDO EM ACORDO (SEGUNDO O STF)",cls:"acordo",
+  text:"Em 2025, o STF homologou acordo de não persecução penal do deputado André Janones: segundo o STF, ele admitiu a prática de rachadinha e pagaria R$ 157,8 mil de reparação e multa. Depois, Janones contestou a caracterização como confissão de crime, dizendo que aceitou pagar para evitar um processo longo. No jogo: a carta do assessor que devolve parte do salário — acordo rápido ou processo barulhento.",
+  source:"STF — acordo homologado",url:"https://noticias.stf.jus.br/postsnoticias/stf-homologa-acordo-entre-deputado-andre-janones-e-pgr-sobre-rachadinha/"},
+ {year:"2025–2026 · Brasil",title:"“Lulinha” — tráfico de influência sob investigação",status:"INVESTIGADO — SEM DENÚNCIA",cls:"invest",
+  text:"Fábio Luís Lula da Silva, filho do presidente Lula, é investigado por suspeita de tráfico de influência ligada a um lobista e possíveis contratos. A defesa nega intermediação e repasses, e a PF registrou não haver indícios de envolvimento direto dele nos descontos fraudulentos do INSS — ele não é apontado como autor da fraude do INSS. Não há denúncia contra ele neste caso. No jogo: a carta do filho do Presidente e o lobista — investigar a própria família ou abafar?",
+  source:"WikiPolítico — caso Lulinha",url:"https://wikipolitico.com.br/temas/caso-lulinha/"}
+);
+/* ================= Simulação ================= */
+function roadDist(b){
+  const sz=BYID[b.type].size||1;
+  for(let d=1;d<=2;d++)
+    for(let y=b.y-d;y<b.y+sz+d;y++)for(let x=b.x-d;x<b.x+sz+d;x++){
+      const c=cell(x,y); if(c&&c.r)return d;
+    }
+  return 99;
+}
+function countType(id){return Object.values(S.buildings).filter(b=>b.type===id).length;}
+function computeStats(){
+  const bs=Object.values(S.buildings);
+  let cap=0,pop=0,jobs=0,powerProd=0,powerCons=0,maint=0,exportBase=0,tourismBase=0,
+      happyPts=0,houses=0,housesNoRoad=0,roads=0,bridges=0,plazas=0,qualSum=0,qualN=0;
+  const cnt={};
+  for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
+    const c=S.grid[y][x];
+    if(c.r){roads++;if(c.t===2)bridges++;}
+    if(c.t===4)plazas++;
+  }
+  bs.forEach(b=>{
+    const it=BYID[b.type]; cnt[b.type]=(cnt[b.type]||0)+1;
+    if(it.cap){cap+=it.cap;pop+=b.occ||0;houses++;if(roadDist(b)>1)housesNoRoad++;
+      qualSum+=(it.qual||2)*(b.occ||0);qualN+=b.occ||0;}
+    if(it.jobs)jobs+=it.jobs;
+    if(it.power){if(it.power<0)powerProd+=-it.power;else powerCons+=it.power;}
+    maint+=it.maint||0;
+    if(it.export)exportBase+=it.export;
+    if(it.tourism)tourismBase+=it.tourism;
+    if(it.happy)happyPts+=it.happy;
+  });
+  // sinergias agroindústria
+  let exportMul=1;
+  if(cnt.rum&&cnt.faz_cana)exportMul+=0.18;
+  if(cnt.charuto&&cnt.faz_tabaco)exportMul+=0.18;
+  if(S.edicts.protecao_amb)exportMul-=0.12;
+  const portFactor=cnt.porto?1:0.5;
+  const workers=pop*0.5;
+  const jobsFilled=Math.min(jobs,workers);
+  const employRatio=workers>5?clamp(jobs/workers,0,1):1;
+  const staffFactor=jobs>0?clamp(Math.sqrt(workers/Math.max(jobs,1)),0.35,1):1;
+  const powerRatio=powerCons?clamp(powerProd/powerCons,0,1):1;
+  let exports=Math.round(exportBase*exportMul*portFactor*staffFactor*(0.55+0.45*powerRatio));
+  let tourism=Math.round(tourismBase*staffFactor*(S.edicts.proibicao?0.65:1)*(0.6+0.4*powerRatio));
+  const taxRate=[0.4,0.9,1.7][S.tax];
+  const taxes=Math.round(pop*taxRate+jobsFilled*0.35);
+  const wageCost=Math.round(jobsFilled*[0.25,0.55,1.05][S.wage]);
+  let edictCost=0;
+  EDICTS.forEach(e=>{if(e.cost&&S.edicts[e.id])edictCost+=e.cost;});
+  const bankInterest=cnt.banco?Math.round(S.secret*0.012):0;
+  const skim=S.edicts.conta_secreta?Math.round((exports+tourism)*0.15):0;
+  const income=exports+tourism+taxes-maint-wageCost-edictCost-skim;
+  const housingQual=qualN?qualSum/qualN:2;
+  return {cap,pop:Math.round(pop),jobs,jobsFilled:Math.round(jobsFilled),workers:Math.round(workers),
+    powerProd,powerCons,powerRatio,maint,exports,tourism,taxes,wageCost,edictCost,skim,bankInterest,
+    income,employRatio,houses,housesNoRoad,roads,bridges,plazas,happyPts,housingQual,cnt,
+    buildings:bs.length,approval:Math.round(S.approval)};
+}
+function factionTargets(st){
+  const c=st.cnt, t={};
+  t.cap=48+Math.min(22,(c.hotel||0)*5+(c.cassino||0)*8+(c.banco||0)*9+(c.mansao||0)*2)
+        +Math.min(12,((c.rum||0)+(c.charuto||0)+(c.mina||0))*5)
+        +(S.tax===0?12:S.tax===2?-16:0)+(S.wage===2?-8:S.wage===0?6:0)
+        +(S.edicts.imprensa?7:0)-(S.edicts.protecao_amb?6:0)-(S.scandal>55?8:0);
+  t.com=46+Math.min(18,(c.apartamento||0)*6+(c.escola||0)*5+(c.clinica||0)*5+(c.hospital||0)*7)
+        +(S.wage===2?14:S.wage===0?-14:0)+(S.tax===2?8:S.tax===0?-6:0)
+        -Math.min(14,(c.mansao||0)*4+(c.cassino||0)*5+(c.barraco||0)*2)
+        +(st.housingQual>=2?6:-8)+(S.edicts.lei_marcial?-9:0);
+  t.rel=48+Math.min(26,(c.igreja||0)*9+(c.catedral||0)*16)
+        +(S.edicts.proibicao?13:-4)-Math.min(20,(c.cassino||0)*9+(c.cabare||0)*6)
+        -(S.edicts.imprensa?4:0);
+  t.mil=46+Math.min(26,(c.quartel||0)*13)+(S.edicts.lei_marcial?11:0)
+        +(S.edicts.servico_militar?9:0)+(S.wage===0?-10:S.wage===2?5:0)
+        -(S.money<0?12:0);
+  t.amb=48+Math.min(24,(c.parque||0)*7+(c.floresta||0)*2+(c.arvore||0)*0.4)
+        +(S.edicts.protecao_amb?15:0)
+        -Math.min(30,(c.mina||0)*13+(c.serraria||0)*9+(c.gerador||0)*5+(c.faz_gado||0)*6);
+  t.nac=48+Math.min(20,(c.palacio||0)*8+(c.estatua||0)*8+(c.radio||0)*7)
+        +(S.edicts.servico_militar?6:0)-(S.edicts.imprensa?6:0)
+        -Math.min(12,(c.hotel||0)*2+(c.marina||0)*4);
+  FACTIONS.forEach(f=>t[f.id]=clamp(t[f.id],4,96));
+  return t;
+}
+let eventOpen=false;
+function anyModalOpen(){return locked||!!document.querySelector(".overlay.open");}
+function simTick(){
+  if(anyModalOpen())return;
+  S.monthsPlayed++; S.month++;
+  if(S.month>11){S.month=0;S.year++;onNewYear();}
+  stats=computeStats();
+  // povoamento / imigração
+  const attract=0.35+0.65*clamp((stats.jobs-stats.workers)/Math.max(stats.jobs,40)+0.6,0,1);
+  Object.values(S.buildings).forEach(b=>{
+    const it=BYID[b.type]; if(!it.cap)return;
+    const d=roadDist(b);
+    const roadFactor=d<=1?1:d===2?0.4:0.06;
+    const target=it.cap*roadFactor*clamp(0.35+0.75*attract*(0.5+S.approval/110),0,1);
+    b.warn=d>1;
+    b.occ=(b.occ||0)+(target-(b.occ||0))*0.2;
+    if(b.occ<0.05)b.occ=0;
+  });
+  stats=computeStats();
+  if(!S.free)S.money+=stats.income;
+  if(stats.skim)S.secret+=stats.skim;
+  if(stats.bankInterest)S.secret+=stats.bankInterest;
+  // facções derivam para o alvo
+  const targets=factionTargets(stats);
+  FACTIONS.forEach(f=>{S.factions[f.id]+= (targets[f.id]-S.factions[f.id])*0.14;});
+  // aprovação geral
+  const favg=FACTIONS.reduce((a,f)=>a+S.factions[f.id],0)/FACTIONS.length;
+  let mood=50+clamp(stats.happyPts*40/Math.max(stats.pop,80),0,16)+clamp(stats.plazas*0.25,0,5)
+    +(stats.employRatio-0.75)*24+(stats.housingQual-2)*7
+    -(stats.powerRatio<1?(1-stats.powerRatio)*22:0)
+    -(S.tax===2?7:S.tax===0?-2:0)+(S.wage===2?5:S.wage===0?-7:0)
+    +(stats.cnt.radio?4:0)-(S.edicts.lei_marcial?6:0)
+    -(S.scandal>45?(S.scandal-45)*0.35:0)-(S.money<0?10:0);
+  const targetApproval=clamp(favg*0.62+clamp(mood,4,97)*0.38,3,97);
+  S.approval+=(targetApproval-S.approval)*0.22;
+  // escândalo esfria devagar; imprensa livre esquenta vazamento
+  S.scandal=clamp(S.scandal-(S.edicts.imprensa?0.4:1.1)+(S.edicts.conta_secreta?0.55:0),0,100);
+  if(S.aidCool.eua>0)S.aidCool.eua--;
+  if(S.aidCool.urss>0)S.aidCool.urss--;
+  checkMissions();
+  updateHUD();
+  // eleição
+  if(S.monthsPlayed>=S.nextElection){holdElection();return;}
+  // riscos políticos
+  const soldiers=(stats.cnt.quartel||0)*26;
+  if(S.approval<34&&Math.random()<(S.edicts.lei_marcial?0.015:0.09)&&soldiers<stats.pop*0.06){
+    rebellionEvent();return;
+  }
+  if(S.factions.mil<26&&S.approval<44&&Math.random()<0.05){coupEvent();return;}
+  if(S.scandal>72&&S.approval<48&&Math.random()<0.12){impeachmentEvent();return;}
+  if(S.edicts.conta_secreta&&Math.random()<(S.edicts.imprensa?0.03:0.014)){skimDiscoveryEvent();return;}
+  // cartas de escândalo e eventos
+  if(S.monthsPlayed>5&&Math.random()<0.055){scandalEvent();return;}
+  if(S.monthsPlayed>3&&Math.random()<0.045){randomEvent();return;}
+}
+function onNewYear(){
+  const a=ARCHIVE[S.headlineIdx%ARCHIVE.length]; S.headlineIdx++;
+  setHeadline("🗞️ Arquivo da Ilha ("+a.year+"): "+a.title+" — selo: "+a.status+". Clique para ler com fontes.");
+  toast("🎆 Feliz "+S.year+", Presidente! Aprovação: "+Math.round(S.approval)+"%");
+}
+const MISSIONS=[
+ {id:"pop300",ic:"🏠",name:"Ilha povoada",desc:"Chegue a 300 habitantes",goal:300,reward:6000,val:s=>s.pop},
+ {id:"pop800",ic:"🏙️",name:"Capital do Caribe",desc:"Chegue a 800 habitantes",goal:800,reward:18000,val:s=>s.pop},
+ {id:"export2000",ic:"🚢",name:"Potência exportadora",desc:"Exporte $ 2.000 por mês",goal:2000,reward:12000,val:s=>s.exports},
+ {id:"tourism1500",ic:"🏨",name:"Paraíso dos turistas",desc:"Ganhe $ 1.500/mês com turismo",goal:1500,reward:12000,val:s=>s.tourism},
+ {id:"approval75",ic:"❤️",name:"Amado pelo povo",desc:"Aprovação acima de 75% com 200+ habitantes",goal:75,reward:10000,val:s=>s.pop>=200?Math.round(S.approval):0},
+ {id:"secret50k",ic:"🏦",name:"Conta secreta gorda",desc:"Junte $ 50.000 na conta secreta (recompensa vai para ela)",goal:50000,reward:8000,secret:true,val:()=>Math.round(S.secret)},
+ {id:"election",ic:"🗳️",name:"Reeleito!",desc:"Vença uma eleição (sem fraudar vale o dobro de orgulho)",goal:1,reward:9000,val:()=>S.electionsWon},
+ {id:"clean",ic:"🧼",name:"Governo ficha-limpa",desc:"Mantenha o risco de escândalo abaixo de 15 com 300+ habitantes e sem desvio ativo",goal:1,reward:9000,val:s=>(s.pop>=300&&S.scandal<15&&!S.edicts.conta_secreta)?1:0},
+ {id:"survive10",ic:"👑",name:"Uma década no poder",desc:"Sobreviva 10 anos no palácio",goal:120,reward:20000,val:()=>S.monthsPlayed},
+];
+function primeMissions(){
+  stats=computeStats();
+  MISSIONS.forEach(m=>{if(m.val(stats)>=m.goal)S.claimed[m.id]=true;});
+}
+function checkMissions(){
+  if(!stats)return;
+  MISSIONS.forEach(m=>{
+    if(!S.claimed[m.id]&&m.val(stats)>=m.goal){
+      S.claimed[m.id]=true;
+      if(m.secret)S.secret+=m.reward; else if(!S.free)S.money+=m.reward;
+      toast("🎯 Objetivo completo: "+m.name+"! +"+moneyFmt(m.reward)+(m.secret?" na conta secreta":""));
+      setHeadline("📰 Jornal da Ilha: Presidente cumpre meta — “"+m.name+"”. Oposição diz que é propaganda.");
+      sfxCoin();
+    }
+  });
+}
+/* ================= Eventos, eleições e escândalos ================= */
+function showEvent(title,text,choices){
+  eventOpen=true;
+  $("#eventTitle").textContent=title;
+  $("#eventText").innerHTML=text;
+  const box=$("#eventChoices"); box.innerHTML="";
+  choices.forEach(ch=>{
+    const b=document.createElement("button");
+    b.className="bigbtn"+(ch.cls?" "+ch.cls:"");
+    b.innerHTML=ch.label+(ch.sub?"<small>"+ch.sub+"</small>":"");
+    b.onclick=()=>{
+      $("#eventOverlay").classList.remove("open"); eventOpen=false;
+      if(ch.fn)ch.fn();
+      stats=computeStats(); updateHUD();
+    };
+    box.appendChild(b);
+  });
+  document.querySelectorAll(".overlay.open").forEach(o=>o.classList.remove("open"));
+  $("#eventOverlay").classList.add("open");
+}
+function pay(n){if(!S.free)S.money-=n;}
+function holdElection(){
+  S.nextElection=S.monthsPlayed+60;
+  const ap=Math.round(S.approval);
+  setHeadline("🗳️ Jornal da Ilha: eleição em Santa Maré! Presidente tem "+ap+"% de aprovação. Urnas de madeira, contagem à luz de vela.");
+  showEvent("🗳️ Dia de eleição!",
+    "Cinco anos se passaram. Sua aprovação é de <b>"+ap+"%</b>. Com 45% ou mais, você vence limpo. Abaixo disso… bem, Presidente, existem “métodos”.",
+    [
+      {label:"🗳️ Disputar limpo",sub:ap>=45?"As pesquisas dizem que você vence.":"As pesquisas dizem que você perde. Coragem ou loucura?",cls:"teal",fn:()=>{
+        if(S.approval>=45){S.electionsWon++;bumpAll(3);
+          setHeadline("🎉 Jornal da Ilha: Presidente reeleito com "+ap+"%! Festa na praça, rum liberado (só hoje).");
+          toast("🎉 Reeleito! Mais 5 anos de poder.");sfxCoin();}
+        else gameOver("Você perdeu a eleição limpa. A oposição assumiu o palácio e mandou pintar sua estátua de outra cor.");
+      }},
+      {label:"🗃️ Fraudar as urnas",sub:"Vitória garantida… se ninguém descobrir. Risco de escândalo +25.",fn:()=>{
+        S.scandal=clamp(S.scandal+25,0,100);bumpFaction("com",-8);bumpFaction("cap",-4);
+        if(Math.random()<0.22){
+          setHeadline("🚨 Imprensa internacional: fraude eleitoral escancarada em Santa Maré! Observadores fogem de barco.");
+          showEvent("🚨 Fraude descoberta!",
+            "Um fiscal filmou as urnas “grávidas” de votos. O povo está na rua e os militares olham para o outro lado.",
+            [{label:"🎖️ Chamar os tanques",sub:"Lei marcial imediata, aprovação despenca",fn:()=>{
+                S.edicts.lei_marcial=true;S.approval=clamp(S.approval-16,3,97);bumpFaction("mil",8);
+                toast("🎖️ Tanques na praça. Você continua Presidente… por enquanto.");}},
+             {label:"🚁 Fugir de helicóptero",sub:"Com a conta secreta, claro",fn:()=>{
+                gameOver("Você fugiu de helicóptero levando "+moneyFmt(S.secret)+" da conta secreta. A ilha ficou para a oposição — e para os historiadores.");}}]);
+        }else{
+          S.electionsWon++;S.approval=clamp(S.approval-6,3,97);
+          setHeadline("🗳️ Jornal da Ilha: Presidente vence com 98,7% dos votos. “Milagre democrático”, diz o ministro.");
+          toast("🗃️ Eleição “vencida”. O Jornal da Ilha não fez perguntas.");}
+      }},
+      {label:"🚫 Cancelar a eleição",sub:"“O povo não está pronto.” Aprovação −12, militares +6, escândalo +12",cls:"danger",fn:()=>{
+        S.approval=clamp(S.approval-12,3,97);bumpFaction("mil",6);bumpFaction("com",-10);
+        S.scandal=clamp(S.scandal+12,0,100);
+        setHeadline("🚫 Jornal da Ilha: eleição adiada por “motivos técnicos”. Oposição protesta; rádio oficial toca música.");
+        toast("🚫 Eleição cancelada. Ditadura com sotaque caribenho.");}},
+    ]);
+}
+function gameOver(reason){
+  setHeadline("🏛️ Jornal da Ilha: caiu o Presidente! "+reason);
+  showEvent("👑 Fim do regime",
+    reason+"<br><br><b>Seu legado:</b> "+Math.floor(S.monthsPlayed/12)+" anos e "+(S.monthsPlayed%12)+" meses no poder · "+
+    S.electionsWon+" eleição(ões) vencida(s) · conta secreta de <b>"+moneyFmt(S.secret)+"</b> · aprovação final de "+Math.round(S.approval)+"%.",
+    [
+      {label:"🌴 Novo regime (ilha nova)",cls:"primary",fn:()=>{S=buildIsland(Date.now()%100000,true);agents={cars:[],peds:[],boats:[]};primeMissions();refreshAll();fitCamera();}},
+      {label:"♻️ Continuar mesmo assim (sandbox)",sub:"A história perdoa: aprovação volta a 50% e o tesouro recebe ajuda emergencial",fn:()=>{
+        S.approval=50;S.scandal=20;S.money=Math.max(S.money,15000);bumpAll(6);
+        toast("♻️ O povo “perdoou”. De volta ao palácio, Presidente.");}},
+    ]);
+}
+function rebellionEvent(){
+  setHeadline("🔥 Jornal da Ilha: rebeldes armados nas colinas! “Fora, Presidente!” ecoa nas plantações.");
+  showEvent("🔥 Rebelião!",
+    "Com a aprovação em "+Math.round(S.approval)+"%, camponeses e estudantes pegaram em armas. Seus quartéis são poucos para segurar a ilha.",
+    [
+      {label:"💰 Comprar a paz ($ 6.000)",sub:"Anistia + dinheiro: rebeldes viram funcionários públicos",cls:"teal",fn:()=>{
+        pay(6000);S.approval=clamp(S.approval+9,3,97);bumpFaction("com",8);bumpFaction("mil",-6);
+        toast("🕊️ Paz comprada. Saiu mais barato que uma guerra.");}},
+      {label:"🎖️ Reprimir com o que tem",sub:"Depende dos seus soldados…",fn:()=>{
+        const soldiers=(stats.cnt.quartel||0)*26;
+        if(soldiers>=14||Math.random()<0.45){
+          S.approval=clamp(S.approval-10,3,97);bumpFaction("mil",7);S.scandal=clamp(S.scandal+10,0,100);
+          setHeadline("🎖️ Jornal da Ilha: rebelião esmagada. Rádio oficial chama de “operação de limpeza”.");
+          toast("🎖️ Rebelião reprimida. O silêncio custa caro.");}
+        else gameOver("Os rebeldes tomaram o palácio ao amanhecer. Sua estátua foi derrubada com cordas e muita música.");
+      }},
+      {label:"🗳️ Prometer eleição e reformas",sub:"Aprovação +6, mas a eleição vem em 12 meses",fn:()=>{
+        S.approval=clamp(S.approval+6,3,97);S.nextElection=Math.min(S.nextElection,S.monthsPlayed+12);
+        bumpFaction("com",6);toast("🗳️ Promessa feita. Agora cumpra — ou fraudes.");}},
+    ]);
+}
+function coupEvent(){
+  setHeadline("🎖️ Rádio oficial fora do ar… generais ocupam o palácio? Imprensa internacional aguarda.");
+  showEvent("🎖️ Tentativa de golpe!",
+    "Os militares estão furiosos (satisfação "+Math.round(S.factions.mil)+"%) e os generais cercaram o palácio. É agora, Presidente.",
+    [
+      {label:"💸 Subornar os generais ($ 8.000)",sub:"Dinheiro resolve o que a hierarquia não resolve",cls:"teal",fn:()=>{
+        pay(8000);bumpFaction("mil",16);S.secret=Math.max(0,S.secret-2000);
+        toast("💸 Generais “convencidos”. A democracia respira aliviada.");}},
+      {label:"📻 Falar ao povo na rádio",sub:"Se a aprovação segurar, o povo te protege",fn:()=>{
+        if(S.approval>=42||Math.random()<0.4){
+          bumpFaction("mil",-6);S.approval=clamp(S.approval+5,3,97);
+          setHeadline("📻 Jornal da Ilha: povo cerca o palácio e generais recuam. “Viva o Presidente!”");
+          toast("📻 O povo te salvou. Lembre disso no orçamento.");}
+        else gameOver("O discurso foi interrompido por tanques. A junta militar assumiu e prometeu eleições “em breve” — há 40 anos dizem isso.");
+      }},
+    ]);
+}
+function impeachmentEvent(){
+  setHeadline("⚖️ Jornal da Ilha: Congresso abre processo de impeachment! Escândalo + impopularidade = receita conhecida.");
+  showEvent("⚖️ Impeachment à vista!",
+    "O risco de escândalo está em "+Math.round(S.scandal)+"% e a aprovação em "+Math.round(S.approval)+"%. Deputados que ontem te aplaudiam hoje fingem que não te conhecem. (Lembrete do Arquivo: impeachment é julgamento político — não é condenação criminal.)",
+    [
+      {label:"🍽️ Comprar deputados ($ 9.000)",sub:"O “mensalinho” de emergência. Escândalo +10 se vazar… e sempre vaza um pouco",fn:()=>{
+        pay(9000);S.scandal=clamp(S.scandal+10,0,100);bumpFaction("cap",-4);
+        toast("🍽️ Congresso “sensibilizado”. Você sobreviveu à votação.");}},
+      {label:"🧼 Abrir tudo e investigar",sub:"Transparência total: escândalo despenca, aliados caem, povo aprova",cls:"teal",fn:()=>{
+        S.scandal=clamp(S.scandal-38,0,100);S.approval=clamp(S.approval+7,3,97);
+        bumpFaction("cap",-6);bumpFaction("com",7);pay(3000);
+        setHeadline("🧼 Jornal da Ilha: Presidente abre sigilos e manda investigar os próprios aliados. Oposição sem pauta.");
+        toast("🧼 Faxina geral. Doeu nos aliados, salvou o mandato.");}},
+      {label:"🎖️ Fechar o Congresso",sub:"Lei marcial e tanques. Aprovação −14",cls:"danger",fn:()=>{
+        S.edicts.lei_marcial=true;S.approval=clamp(S.approval-14,3,97);
+        bumpFaction("mil",9);S.scandal=clamp(S.scandal+8,0,100);
+        toast("🎖️ Congresso fechado. Democracia em recesso forçado.");}},
+    ]);
+}
+function skimDiscoveryEvent(){
+  setHeadline("🚨 Imprensa internacional: conta secreta do Presidente descoberta na Suíça!");
+  showEvent("🏦 A conta secreta vazou!",
+    "Um jornal estrangeiro publicou extratos da sua conta secreta ("+moneyFmt(S.secret)+"). O desvio das exportações virou manchete mundial.",
+    [
+      {label:"↩️ Devolver metade ao tesouro",sub:"“Foi um mal-entendido contábil”",cls:"teal",fn:()=>{
+        const back=Math.round(S.secret*0.5);S.secret-=back;if(!S.free)S.money+=back;
+        S.scandal=clamp(S.scandal-18,0,100);S.approval=clamp(S.approval+3,3,97);
+        toast("↩️ "+moneyFmt(back)+" devolvidos. O povo até aplaudiu.");}},
+      {label:"🙈 Negar tudo e culpar a oposição",sub:"“É perseguição!” Escândalo +22",fn:()=>{
+        S.scandal=clamp(S.scandal+22,0,100);bumpFaction("nac",4);bumpFaction("cap",-6);
+        toast("🙈 Negativa oficial registrada. Ninguém acreditou, mas foi dito.");}},
+      {label:"🔒 Prender o jornalista",sub:"Imprensa internacional furiosa, militares contentes",cls:"danger",fn:()=>{
+        S.scandal=clamp(S.scandal+14,0,100);bumpFaction("mil",6);bumpFaction("cap",-8);
+        S.approval=clamp(S.approval-6,3,97);toast("🔒 Jornalista preso. A manchete ficou ainda maior.");}},
+    ]);
+}
+/* Cartas de escândalo inspiradas nos casos reais do Arquivo da Ilha */
+const SCANDALS=[
+ {title:"💸 O mensalinho do Congresso",inspired:"Inspirado no Mensalão (2005) — caso com condenações no STF (AP 470).",
+  text:"Seu tesoureiro propõe pagar uma “mesada” aos deputados para votarem com o governo. “É assim que se governa, Presidente.” A oposição farejou e a imprensa está rondando.",
+  choices:[
+   {label:"🔍 Investigar e demitir o tesoureiro",sub:"Custa $ 2.000, escândalo −15, aprovação +4",fn:()=>{pay(2000);S.scandal=clamp(S.scandal-15,0,100);S.approval=clamp(S.approval+4,3,97);headline2("🔍 Jornal da Ilha: Presidente demite tesoureiro e manda investigar o mensalinho.");}},
+   {label:"💸 Pagar o mensalinho ($ 5.000)",sub:"Congresso dócil por um tempo, escândalo +20",fn:()=>{pay(5000);S.scandal=clamp(S.scandal+20,0,100);bumpFaction("cap",-3);headline2("💸 Jornal da Ilha: deputados votam tudo a favor, sorrindo. Ninguém sabe por quê.");}},
+   {label:"🙈 Abafar e culpar a oposição",sub:"Escândalo +10, nacionalistas +4",fn:()=>{S.scandal=clamp(S.scandal+10,0,100);bumpFaction("nac",4);headline2("🙈 Jornal da Ilha: governo nega mensalinho e acusa oposição de “invenção”.");}},
+  ]},
+ {title:"🛢️ Contrato inflado da Petrolífera Estatal",inspired:"Inspirado no Petrolão/Petrobras — SEC apurou propinas de 1% a 3% em contratos inflados.",
+  text:"Empreiteiras inflaram o contrato da refinaria e separaram “1% a 3% para os amigos”. Um diretor quer te entregar sua parte em dinheiro vivo, numa mala.",
+  choices:[
+   {label:"🔍 Mandar investigar tudo",sub:"Escândalo −18, capitalistas −5, aprovação +5",fn:()=>{S.scandal=clamp(S.scandal-18,0,100);bumpFaction("cap",-5);S.approval=clamp(S.approval+5,3,97);headline2("🔍 Jornal da Ilha: operação na Petrolífera Estatal prende diretores e empreiteiros.");}},
+   {label:"🧳 Aceitar a mala (+$ 9.000 na conta secreta)",sub:"Escândalo +24. A mala é pesada, Presidente…",fn:()=>{S.secret+=9000;S.scandal=clamp(S.scandal+24,0,100);headline2("🧳 Jornal da Ilha: diretor da estatal visto entrando no palácio com mala. “Eram documentos”, diz assessoria.");}},
+   {label:"↩️ Devolver e renegociar o contrato",sub:"Tesouro +$ 4.000 do sobrepreço, escândalo −8",fn:()=>{if(!S.free)S.money+=4000;S.scandal=clamp(S.scandal-8,0,100);headline2("↩️ Jornal da Ilha: governo renegocia contrato e recupera milhões do sobrepreço.");}},
+  ]},
+ {title:"🏗️ A empreiteira e seu “departamento de propina”",inspired:"Inspirado em Odebrecht/Braskem — culpa admitida em acordo, US$ 3,5 bilhões em penalidades.",
+  text:"A maior empreiteira do continente oferece construir seu porto “sem licitação, com um agradinho para todos”. Ela mantém até um departamento só para isso, com planilha e tudo.",
+  choices:[
+   {label:"🚫 Recusar e abrir licitação limpa",sub:"Obra demora, escândalo −12, ambientalistas +3",fn:()=>{S.scandal=clamp(S.scandal-12,0,100);bumpFaction("amb",3);headline2("🚫 Jornal da Ilha: Presidente recusa empreiteira e abre licitação pública.");}},
+   {label:"🤝 Aceitar o acordo (+$ 7.000 secretos)",sub:"Escândalo +22, capitalistas +5",fn:()=>{S.secret+=7000;S.scandal=clamp(S.scandal+22,0,100);bumpFaction("cap",5);headline2("🤝 Jornal da Ilha: empreiteira vence contrato sem licitação. Coincidência, diz o governo.");}},
+   {label:"🌎 Denunciar às autoridades estrangeiras",sub:"Escândalo −20, nacionalistas −6 (“entreguista!”)",fn:()=>{S.scandal=clamp(S.scandal-20,0,100);bumpFaction("nac",-6);headline2("🌎 Imprensa internacional: ilha denuncia esquema global de propina da empreiteira.");}},
+  ]},
+ {title:"🏦 O Banco do Presidente quebrou",inspired:"Inspirado no Banco Master (2025–2026) — INVESTIGADO, sem decisão final; ministros do STF citados, que negam irregularidades.",
+  text:"O banco do seu amigo financista quebrou com carteiras fictícias. Descobriram um contrato milionário do banco com o escritório da esposa de um juiz da Suprema Corte da ilha — o escritório diz que só fez pareceres, e o juiz nega qualquer irregularidade. A imprensa quer saber: você abre o sigilo?",
+  choices:[
+   {label:"🔓 Abrir o sigilo e investigar",sub:"Escândalo −16, capitalistas −6, aprovação +5",fn:()=>{S.scandal=clamp(S.scandal-16,0,100);bumpFaction("cap",-6);S.approval=clamp(S.approval+5,3,97);headline2("🔓 Jornal da Ilha: sigilo aberto! Contratos do banco com escritório de juiz vêm a público.");}},
+   {label:"🏦 Socorrer o banco com dinheiro público ($ 10.000)",sub:"Capitalistas +8, povo furioso, escândalo +18",fn:()=>{pay(10000);bumpFaction("cap",8);S.approval=clamp(S.approval-7,3,97);S.scandal=clamp(S.scandal+18,0,100);headline2("🏦 Jornal da Ilha: governo socorre banco do amigo do Presidente. Aposentados pagam a conta.");}},
+   {label:"🙈 Abafar: “é perseguição ao Judiciário”",sub:"Escândalo +14, militares +3",fn:()=>{S.scandal=clamp(S.scandal+14,0,100);bumpFaction("mil",3);headline2("🙈 Jornal da Ilha: governo e juiz negam tudo e falam em perseguição. Investigação segue aberta.");}},
+  ]},
+ {title:"👵 Descontos misteriosos dos aposentados",inspired:"Inspirado no INSS/Operação Sem Desconto (2025–2026) — denunciados/investigados, sem condenações; esquema atravessou governos.",
+  text:"Associações de fachada descontaram mensalidades dos aposentados da ilha sem autorização, por anos, atravessando governos. A polícia federal da ilha fez buscas e afastou o chefe da Previdência. Os velhinhos querem o dinheiro de volta.",
+  choices:[
+   {label:"↩️ Devolver tudo aos aposentados ($ 7.000)",sub:"Aprovação +9, escândalo −20, religiosos +5",fn:()=>{pay(7000);S.approval=clamp(S.approval+9,3,97);S.scandal=clamp(S.scandal-20,0,100);bumpFaction("rel",5);headline2("↩️ Jornal da Ilha: aposentados recebem de volta os descontos indevidos. Fila de sorrisos no banco.");}},
+   {label:"🔍 Investigar, mas sem devolver (ainda)",sub:"Escândalo −8, aprovação −3",fn:()=>{S.scandal=clamp(S.scandal-8,0,100);S.approval=clamp(S.approval-3,3,97);headline2("🔍 Jornal da Ilha: investigação avança, aposentados seguem esperando o ressarcimento.");}},
+   {label:"🙈 Culpar o governo anterior e enrolar",sub:"Escândalo +12, comunistas −6",fn:()=>{S.scandal=clamp(S.scandal+12,0,100);bumpFaction("com",-6);headline2("🙈 Jornal da Ilha: governo culpa antecessor pelos descontos. Aposentados protestam com cartazes.");}},
+  ]},
+ {title:"🛣️ Emendas do ministro para a cidade da irmã",inspired:"Inspirado no caso Juscelino Filho/Codevasf — DENUNCIADO, aceitação pendente no STF; ele nega irregularidades.",
+  text:"Seu ministro das Comunicações destinou emendas de pavimentação para a cidade governada pela irmã dele, com licitação suspeita. A procuradoria denunciou; ele nega tudo e diz que os fatos são de antes do ministério.",
+  choices:[
+   {label:"🚪 Afastar o ministro e investigar",sub:"Escândalo −14, aprovação +4",fn:()=>{S.scandal=clamp(S.scandal-14,0,100);S.approval=clamp(S.approval+4,3,97);headline2("🚪 Jornal da Ilha: ministro afastado após denúncia de desvio de emendas. Ele nega irregularidades.");}},
+   {label:"🛡️ Defender o ministro até o fim",sub:"Escândalo +13, nacionalistas +3",fn:()=>{S.scandal=clamp(S.scandal+13,0,100);bumpFaction("nac",3);headline2("🛡️ Jornal da Ilha: Presidente defende ministro denunciado. STF da ilha ainda não decidiu se aceita a denúncia.");}},
+   {label:"💸 Trocar o ministro por um aliado do Congresso",sub:"Custa $ 3.000 em cargos, escândalo −4",fn:()=>{pay(3000);S.scandal=clamp(S.scandal-4,0,100);headline2("💸 Jornal da Ilha: novo ministro assume; emendas seguem fluindo para a base aliada.");}},
+  ]},
+ {title:"🧾 A rachadinha do deputado aliado",inspired:"Inspirado no caso Janones (2025) — acordo homologado pelo STF; ele depois contestou chamar de confissão.",
+  text:"Um deputado da sua base pegava parte do salário dos assessores. A procuradoria oferece acordo: ele admite, paga reparação e evita processo. Ele topa pagar, mas diz que “não confessou crime nenhum, só quer evitar processo longo”.",
+  choices:[
+   {label:"🤝 Fechar o acordo rápido",sub:"Escândalo −10, tesouro +$ 1.500 de reparação",fn:()=>{S.scandal=clamp(S.scandal-10,0,100);if(!S.free)S.money+=1500;headline2("🤝 Jornal da Ilha: deputado fecha acordo por rachadinha e paga reparação. “Não confessei nada”, diz ele.");}},
+   {label:"⚖️ Processo completo, sem acordo",sub:"Escândalo −6, mas a novela dura anos",fn:()=>{S.scandal=clamp(S.scandal-6,0,100);headline2("⚖️ Jornal da Ilha: caso da rachadinha vai a julgamento. Assessores comemoram em silêncio.");}},
+   {label:"🙈 Fingir que não viu",sub:"Escândalo +11",fn:()=>{S.scandal=clamp(S.scandal+11,0,100);headline2("🙈 Jornal da Ilha: governo silencia sobre rachadinha de aliado. Imprensa não esquece.");}},
+  ]},
+ {title:"👦 O filho do Presidente e o lobista",inspired:"Inspirado no caso “Lulinha” — INVESTIGADO, sem denúncia; defesa nega; PF não viu indício direto dele na fraude do INSS.",
+  text:"Seu filho foi visto jantando com um lobista que vende “acesso ao palácio”. Não há denúncia, a defesa nega intermediação, e a polícia diz não ter indício de envolvimento dele em outros esquemas. Mas a manchete já está pronta.",
+  choices:[
+   {label:"🔍 Mandar investigar o próprio filho",sub:"Escândalo −15, aprovação +5, família furiosa",fn:()=>{S.scandal=clamp(S.scandal-15,0,100);S.approval=clamp(S.approval+5,3,97);headline2("🔍 Jornal da Ilha: Presidente manda investigar o próprio filho. “Ninguém está acima da lei.”");}},
+   {label:"🛡️ Proteger a família e atacar a imprensa",sub:"Escândalo +15, nacionalistas +4",fn:()=>{S.scandal=clamp(S.scandal+15,0,100);bumpFaction("nac",4);headline2("🛡️ Jornal da Ilha: governo ataca imprensa por investigar filho do Presidente. Caso segue sem denúncia.");}},
+   {label:"✈️ Mandar o filho “estudar” no exterior",sub:"Custa $ 2.500, escândalo −5",fn:()=>{pay(2500);S.scandal=clamp(S.scandal-5,0,100);headline2("✈️ Jornal da Ilha: filho do Presidente embarca para “curso” no exterior, sem data de volta.");}},
+  ]},
+];
+function headline2(h){setHeadline(h);toast(h.replace(/^[^ ]+ /,""));}
+let scandalIdx=Math.floor(Math.random()*SCANDALS.length);
+function scandalEvent(){
+  const sc=SCANDALS[scandalIdx%SCANDALS.length]; scandalIdx++;
+  setHeadline("🚨 Jornal da Ilha: "+sc.title.replace(/^[^ ]+ /,"")+" — leia no Arquivo da Ilha.");
+  showEvent(sc.title,sc.text+"<br><br><small style='color:var(--sun);font-weight:800'>"+sc.inspired+"</small>",
+    sc.choices.map(c=>({label:c.label,sub:c.sub,fn:c.fn})));
+}
+function randomEvent(){
+  const evs=[
+   ()=>showEvent("🌀 Furacão no Caribe!","Um furacão varreu a costa da ilha. Telhados voaram e o porto parou por semanas.",
+     [{label:"🏗️ Reconstruir com o tesouro ($ 5.000)",sub:"Aprovação +4",cls:"teal",fn:()=>{pay(5000);S.approval=clamp(S.approval+4,3,97);headline2("🌀 Jornal da Ilha: reconstrução pós-furacão emprega centenas.");}},
+      {label:"🙏 Pedir ajuda estrangeira",sub:"Dinheiro vem, nacionalistas reclamam",fn:()=>{if(!S.free)S.money+=6000;bumpFaction("nac",-7);headline2("🌎 Imprensa internacional: ajuda humanitária chega a Santa Maré.");}},
+      {label:"🤷 Deixar o povo se virar",sub:"Aprovação −8",fn:()=>{S.approval=clamp(S.approval-8,3,97);headline2("🤷 Jornal da Ilha: bairros destruídos esperam ajuda que não vem.");}}]),
+   ()=>showEvent("📈 Boom do rum!","Um filme de Hollywood mostrou seu rum. O mundo quer beber Santa Maré!",
+     [{label:"🥂 Brindar e exportar (+$ 6.000)",cls:"teal",fn:()=>{if(!S.free)S.money+=6000;headline2("📈 Jornal da Ilha: rum de Santa Maré vira febre mundial!");}},
+      {label:"🏦 Desviar o bônus (conta secreta +$ 4.000)",sub:"Escândalo +8",fn:()=>{S.secret+=4000;S.scandal=clamp(S.scandal+8,0,100);headline2("🏦 Jornal da Ilha: bônus do rum “sumiu” na contabilidade, diz auditoria.");}}]),
+   ()=>showEvent("✊ Greve geral!","Sindicatos pararam a ilha pedindo salário maior e moradia digna.",
+     [{label:"💰 Atender: salário sobe um nível",sub:"Comunistas +10, capitalistas −6",fn:()=>{S.wage=clamp(S.wage+1,0,2);bumpFaction("com",10);bumpFaction("cap",-6);headline2("✊ Jornal da Ilha: greve termina com aumento salarial.");}},
+      {label:"🎖️ Reprimir a greve",sub:"Militares +6, comunistas −12, escândalo +6",cls:"danger",fn:()=>{bumpFaction("mil",6);bumpFaction("com",-12);S.scandal=clamp(S.scandal+6,0,100);headline2("🎖️ Jornal da Ilha: greve reprimida com gás lacrimogêneo e discursos.");}}]),
+   ()=>showEvent("🌎 Turista famoso na ilha!","Um astro de cinema desembarcou no seu hotel e a imprensa mundial fotografou tudo.",
+     [{label:"📸 Aproveitar a propaganda (+$ 4.500)",cls:"teal",fn:()=>{if(!S.free)S.money+=4500;bumpFaction("cap",5);headline2("📸 Imprensa internacional: astro de cinema escolhe Santa Maré para férias.");}},
+      {label:"🏛️ Cobrar “taxa de visita” do astro",sub:"Conta secreta +$ 3.000, escândalo +7",fn:()=>{S.secret+=3000;S.scandal=clamp(S.scandal+7,0,100);headline2("🏛️ Jornal da Ilha: astro reclama de “taxa” misteriosa cobrada no palácio.");}}]),
+  ];
+  evs[Math.floor(Math.random()*evs.length)]();
+}
+/* ================= Renderização isométrica ================= */
+const canvas=$("#game"), ctx=canvas.getContext("2d");
+let viewW=900,viewH=620,dpr=1,glowPts=[];
+function resize(){
+  const r=$("#stage").getBoundingClientRect();
+  viewW=Math.max(300,r.width);viewH=Math.max(260,r.height);
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=viewW*dpr;canvas.height=viewH*dpr;
+}
+window.addEventListener("resize",resize);
+function shade(hex,f){
+  let r,g,b;
+  if(hex.startsWith("rgb")){const p=hex.match(/\d+/g);r=+p[0];g=+p[1];b=+p[2];}
+  else{const n=parseInt(hex.slice(1),16);r=(n>>16)&255;g=(n>>8)&255;b=n&255;}
+  return "rgb("+clamp(Math.round(r*f),0,255)+","+clamp(Math.round(g*f),0,255)+","+clamp(Math.round(b*f),0,255)+")";
+}
+function poly(c,pts,fill){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}}
+function diamond(c,cx,cy,w,fill){poly(c,[[cx,cy-w/4],[cx+w/2,cy],[cx,cy+w/4],[cx-w/2,cy]],fill);}
+function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fillStyle=fill;c.fill();}
+function w2s(fx,fy){return [cam.x+(fx-fy)*(TILE_W/2)*cam.zoom,cam.y+((fx+fy)*(TILE_H/2)+TILE_H/2)*cam.zoom];}
+function s2tile(sx,sy){
+  const dx=(sx-cam.x)/cam.zoom,dy=(sy-cam.y)/cam.zoom-TILE_H/2;
+  const a=dx/(TILE_W/2),b=dy/(TILE_H/2);
+  return {x:Math.floor((a+b)/2+0.5),y:Math.floor((b-a)/2+0.5),fx:(a+b)/2,fy:(b-a)/2};
+}
+function centerOn(tx,ty,zoom){
+  if(zoom)cam.zoom=clamp(zoom,0.3,2.6);
+  cam.x=viewW/2-(tx-ty)*(TILE_W/2)*cam.zoom;
+  cam.y=viewH/2-((tx+ty)*(TILE_H/2)+TILE_H/2)*cam.zoom;
+}
+function fitCamera(){
+  const z=clamp(Math.min(viewW/1320,viewH/880),0.36,1.0);
+  centerOn(18.5,18.5,z);
+}
+function visualHour(){return dayMode==="day"?11:dayMode==="night"?21.6:S.time;}
+function nightFactor(){
+  const h=visualHour();
+  if(h>7&&h<17)return 0;
+  if(h>=17&&h<19.5)return (h-17)/2.5;
+  if(h>=19.5||h<5.5)return 1;
+  return 1-(h-5.5)/1.5;
+}
+function drawTerrain(x,y,cx,cy,tw,tNow){
+  const c=S.grid[y][x],u=tw/64,h=hash(x,y,3);
+  let col=["#5fb356","#f2dd9e","#1f9ec4","#b08954","#e8e2d4"][c.t];
+  if(c.t===0)col=h>0.5?"#65ba58":"#58aa4e";
+  if(c.t===2)col=h>0.5?"#22a5cc":"#1b97bd";
+  if(c.t===1)col=h>0.5?"#f4e0a2":"#eed695";
+  diamond(ctx,cx,cy,tw+1,col);
+  if(cam.zoom<0.4)return;
+  if(c.t===2){
+    ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=Math.max(1,2*u);
+    const edges=[[[cx,cy-tw/4],[cx+tw/2,cy],0,-1],[[cx+tw/2,cy],[cx,cy+tw/4],1,0],
+                 [[cx,cy+tw/4],[cx-tw/2,cy],0,1],[[cx-tw/2,cy],[cx,cy-tw/4],-1,0]];
+    edges.forEach(e=>{const n=cell(x+e[2],y+e[3]);
+      if(n&&n.t!==2){ctx.beginPath();ctx.moveTo(e[0][0],e[0][1]);ctx.lineTo(e[1][0],e[1][1]);ctx.stroke();}});
+    if(h>0.5){
+      ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=Math.max(1,1.6*u);
+      const off=Math.sin(tNow*0.0016+h*20)*4*u;
+      ctx.beginPath();ctx.moveTo(cx-9*u+off,cy+2*u);ctx.quadraticCurveTo(cx+off,cy-3*u,cx+9*u+off,cy+2*u);ctx.stroke();
+    }
+  }else if(c.t===4){
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(cx,cy-tw/4);ctx.lineTo(cx+tw/2,cy);ctx.lineTo(cx,cy+tw/4);ctx.lineTo(cx-tw/2,cy);ctx.closePath();ctx.clip();
+    ctx.strokeStyle="rgba(150,60,50,.5)";ctx.lineWidth=3*u;
+    for(let i=-2;i<3;i++){ctx.beginPath();
+      for(let px=-tw/2;px<=tw/2;px+=4){
+        const py=cy+i*9*u+Math.sin(px/tw*Math.PI*2)*3*u;
+        px===-tw/2?ctx.moveTo(cx+px,py):ctx.lineTo(cx+px,py);}
+      ctx.stroke();}
+    ctx.restore();
+  }else if(c.t===1){
+    if(h>0.84&&!c.b&&!c.r){
+      const cols=["#e33b3b","#17b6a6","#ffc53d","#ff5e8a"];
+      ctx.fillStyle=cols[Math.floor(h*40)%4];
+      ctx.beginPath();ctx.moveTo(cx-11*u,cy-4*u);ctx.quadraticCurveTo(cx,cy-17*u,cx+11*u,cy-4*u);ctx.closePath();ctx.fill();
+      ctx.strokeStyle="#8a6a45";ctx.lineWidth=1.8*u;
+      ctx.beginPath();ctx.moveTo(cx,cy-9*u);ctx.lineTo(cx+2*u,cy+5*u);ctx.stroke();
+    }
+  }else if(c.t===0&&h>0.74){
+    ctx.fillStyle="rgba(255,255,255,.6)";
+    ctx.beginPath();ctx.arc(cx+(h-0.87)*tw,cy+3*u,1.7*u,0,7);ctx.fill();
+  }
+}
+function drawRoad(x,y,cx,cy,tw,night){
+  const c=S.grid[y][x],u=tw/64,bridge=c.t===2;
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  const conn=dirs.map(d=>{const n=cell(x+d[0],y+d[1]);return n&&n.r;});
+  let ry=cy;
+  if(bridge){
+    ellipse(ctx,cx,cy+8*u,tw*0.42,tw*0.16,"rgba(0,40,60,.3)");
+    ctx.fillStyle="#7d8894";ctx.fillRect(cx-5*u,cy-8*u,10*u,20*u);
+    ry=cy-13*u;
+    poly(ctx,[[cx-tw/2,ry],[cx,ry+tw/4],[cx,ry+tw/4+7*u],[cx-tw/2,ry+7*u]],"#8b96a1");
+    poly(ctx,[[cx+tw/2,ry],[cx,ry+tw/4],[cx,ry+tw/4+7*u],[cx+tw/2,ry+7*u]],"#78838e");
+  }
+  diamond(ctx,cx,ry,tw+1,"#cbbfa5");
+  diamond(ctx,cx,ry,tw*(c.r===2?0.9:0.78),"#454a52");
+  ctx.strokeStyle="#454a52";ctx.lineCap="round";ctx.lineWidth=tw*(c.r===2?0.4:0.32);
+  dirs.forEach((d,i)=>{if(!conn[i])return;const p=w2s(x+d[0]*0.5,y+d[1]*0.5);
+    ctx.beginPath();ctx.moveTo(cx,ry);ctx.lineTo(p[0],bridge?p[1]-13*u:p[1]);ctx.stroke();});
+  ctx.strokeStyle=c.r===2?"#ffc53d":"rgba(255,255,255,.85)";
+  ctx.lineWidth=Math.max(1,2.2*u);ctx.setLineDash([6*u,6*u]);
+  dirs.forEach((d,i)=>{if(!conn[i])return;const p=w2s(x+d[0]*0.5,y+d[1]*0.5);
+    ctx.beginPath();ctx.moveTo(cx,ry);ctx.lineTo(p[0],bridge?p[1]-13*u:p[1]);ctx.stroke();});
+  ctx.setLineDash([]);
+  if(c.r===2&&hash(x,y,8)>0.6&&!bridge)drawPalm(ctx,cx+tw*0.3,ry-2*u,tw*0.5,hash(x,y,2)*6);
+  if(night>0.3&&hash(x,y,11)>0.62){
+    const lx=cx+tw*0.34,ly=ry-tw*0.1;
+    ctx.strokeStyle="#4a545e";ctx.lineWidth=Math.max(1,2*u);
+    ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx,ly-17*u);ctx.stroke();
+    glowPts.push([lx,ly-18*u,13*u,"255,205,110"]);
+  }
+}
+function isoBox(c,cx,baseY,w,hgt,color,roof,opt){
+  opt=opt||{};
+  const topY=baseY-hgt;
+  const T=[cx,topY-w/4],R=[cx+w/2,topY],B=[cx,topY+w/4],L=[cx-w/2,topY];
+  const Bb=[cx,baseY+w/4],Lb=[cx-w/2,baseY],Rb=[cx+w/2,baseY];
+  poly(c,[L,B,Bb,Lb],shade(color,0.78));
+  poly(c,[R,B,Bb,Rb],shade(color,0.94));
+  if(opt.windows!==false&&w>26){
+    const rows=clamp(Math.floor(hgt/17),1,9),cols=clamp(Math.floor(w/22),1,4),night=opt.night||0;
+    for(let side=0;side<2;side++){
+      const A=side?R:L,Ab=side?Rb:Lb;
+      for(let r=0;r<rows;r++)for(let colI=0;colI<cols;colI++){
+        const u0=0.14+colI*(0.72/cols),u1=u0+0.44/cols,v0=0.1+r*(0.82/rows),v1=v0+0.5/rows;
+        const P=(uu,vv)=>[lerp(lerp(A[0],B[0],uu),lerp(Ab[0],Bb[0],uu),vv),
+                          lerp(lerp(A[1],B[1],uu),lerp(Ab[1],Bb[1],uu),vv)];
+        const lit=night>0.3&&hash(opt.seed||1,r*7+colI+side*31,5)>0.42;
+        poly(c,[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],lit?"#ffd97a":"rgba(38,58,78,.82)");
+        if(lit&&opt.collectGlow){const p=P((u0+u1)/2,(v0+v1)/2);glowPts.push([p[0],p[1],9*(w/64),"255,205,110"]);}
+      }
+    }
+  }
+  if(opt.roofStyle==="pyramid"){
+    const apex=[cx,topY-w*0.34];
+    poly(c,[L,T,apex],shade(roof,0.82));poly(c,[T,R,apex],shade(roof,1.02));
+    poly(c,[R,B,apex],shade(roof,0.92));poly(c,[B,L,apex],shade(roof,0.7));
+  }else{
+    diamond(c,cx,topY,w+2,roof);
+    diamond(c,cx,topY,w*0.82,shade(roof,1.12));
+    if(opt.rooftop)isoBox(c,cx+w*0.08,topY-w*0.02,w*0.34,w*0.16,shade(color,0.9),shade(roof,0.85),{windows:false});
+  }
+  return topY;
+}
+function drawTree(c,cx,baseY,tw,seed){
+  const u=tw/64,s=0.85+hash(seed,1,1)*0.4;
+  c.fillStyle="#7a5230";c.fillRect(cx-2.4*u*s,baseY-15*u*s,4.8*u*s,15*u*s);
+  const greens=["#2f8f4e","#37a35a","#278046"];
+  [[0,-26,15],[-10,-19,11],[10,-19,11],[0,-17,12]].forEach((o,i)=>{
+    c.fillStyle=greens[i%3];c.beginPath();c.arc(cx+o[0]*u*s,baseY+o[1]*u*s,o[2]*u*s,0,7);c.fill();});
+  c.fillStyle="rgba(255,255,255,.18)";
+  c.beginPath();c.arc(cx-5*u*s,baseY-29*u*s,6*u*s,0,7);c.fill();
+}
+function drawPalm(c,cx,baseY,tw,seed){
+  const u=tw/64,sway=Math.sin(performance.now()*0.0012+seed)*2.2*u;
+  c.strokeStyle="#8a6a45";c.lineWidth=4.4*u;c.lineCap="round";
+  c.beginPath();c.moveTo(cx,baseY);
+  c.quadraticCurveTo(cx+3*u,baseY-20*u,cx+8*u+sway,baseY-38*u);c.stroke();
+  const tx=cx+8*u+sway,ty=baseY-38*u;
+  c.strokeStyle="#2e9e57";c.lineWidth=3.4*u;
+  for(let i=0;i<6;i++){
+    const a=Math.PI*(0.05+i*0.18);
+    const ex=tx+Math.cos(a)*22*u*(i<3?1:-1)*0.9,ey=ty-Math.sin(a)*10*u+9*u;
+    c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+(ex-tx)*0.6,ty-11*u,ex,ey);c.stroke();
+  }
+  c.fillStyle="#6e4f2a";
+  c.beginPath();c.arc(tx-3*u,ty+3*u,3*u,0,7);c.arc(tx+3*u,ty+3*u,3*u,0,7);c.fill();
+}
+function signBand(c,cx,baseY,w,hgt,color,symbol,tw){
+  const u=tw/64,topY=baseY-hgt;
+  poly(c,[[cx,topY+w/4],[cx+w/2,topY],[cx+w/2,topY+11*u],[cx,topY+w/4+11*u]],color);
+  poly(c,[[cx-w/2,topY],[cx,topY+w/4],[cx,topY+w/4+11*u],[cx-w/2,topY+11*u]],shade(color,0.75));
+  if(symbol&&w>34){
+    c.fillStyle="#fff";c.font="900 "+Math.round(13*u)+"px Archivo,sans-serif";
+    c.textAlign="center";c.textBaseline="middle";
+    c.fillText(symbol,cx+w*0.24,topY+w/8+5*u);
+  }
+}
+function smoke(c,cx,topY,u,tNow,seed){
+  for(let i=0;i<4;i++){
+    const ph=((tNow*0.00022)+i*0.25+hash(seed,i,2))%1;
+    c.fillStyle="rgba(240,244,246,"+(0.5*(1-ph))+")";
+    c.beginPath();c.arc(cx+ph*16*u,topY-ph*38*u,(4+ph*9)*u,0,7);c.fill();
+  }
+}
+function drawBuildingShape(c,b,cx,baseY,tw,tNow,night,collectGlow){
+  const it=BYID[b.type],u=tw/64,sz=it.size||1,w=tw*sz*0.92,hgt=(it.h||40)*u,seed=b.seed||1;
+  ellipse(c,cx+4*u,baseY+tw*sz*0.16,tw*sz*0.44,tw*sz*0.17,"rgba(20,40,30,.22)");
+  const opt={seed:seed,night:night,collectGlow:collectGlow,rooftop:true};
+  switch(it.kind){
+    case "tree":drawTree(c,cx,baseY,tw*1.15,seed);return;
+    case "palm":drawPalm(c,cx,baseY,tw*1.1,seed);return;
+    case "forest":
+      [[-14,2],[12,4],[0,-4],[-6,8],[16,-2]].forEach((o,i)=>drawTree(c,cx+o[0]*u,baseY+o[1]*u,tw*(i===2?1.25:0.95),seed+i*3));return;
+    case "park":
+      diamond(c,cx,baseY,tw*0.98,"#57b96b");
+      ellipse(c,cx+8*u,baseY+3*u,13*u,6*u,"#3fb6d9");
+      drawTree(c,cx-14*u,baseY-2*u,tw*0.9,seed);drawPalm(c,cx+16*u,baseY-6*u,tw*0.8,seed+2);
+      c.fillStyle="#a9743f";c.fillRect(cx-8*u,baseY+7*u,15*u,4*u);return;
+    case "rock":
+      poly(c,[[cx-24*u,baseY+8*u],[cx-14*u,baseY-22*u],[cx-2*u,baseY-36*u],[cx+16*u,baseY-26*u],[cx+25*u,baseY+8*u]],"#8d9299");
+      poly(c,[[cx-2*u,baseY-36*u],[cx+16*u,baseY-26*u],[cx+25*u,baseY+8*u],[cx+2*u,baseY+8*u]],"#767c84");
+      drawTree(c,cx+14*u,baseY-24*u,tw*0.55,seed);return;
+    case "kiosk":
+      isoBox(c,cx,baseY,w*0.72,hgt*0.62,"#fff3da","#d97b2f",{windows:false});
+      c.fillStyle="#17b6a6";
+      c.beginPath();c.moveTo(cx-26*u,baseY-hgt*0.62);c.quadraticCurveTo(cx,baseY-hgt*1.3,cx+26*u,baseY-hgt*0.62);c.closePath();c.fill();
+      return;
+    case "shack":
+      isoBox(c,cx,baseY,w*0.86,hgt,"#c9a877","#8a6a45",{windows:false,roofStyle:"pyramid"});
+      poly(c,[[cx+4*u,baseY-2*u],[cx+13*u,baseY-6*u],[cx+13*u,baseY-15*u],[cx+4*u,baseY-11*u]],"#5a4028");
+      return;
+    case "house":
+      isoBox(c,cx,baseY,w,hgt,it.color,it.roof,Object.assign({},opt,{roofStyle:"pyramid"}));
+      poly(c,[[cx+6*u,baseY-2*u],[cx+15*u,baseY-6*u],[cx+15*u,baseY-17*u],[cx+6*u,baseY-13*u]],"#6e4a2f");
+      drawPalm(c,cx-w*0.44,baseY+4*u,tw*0.62,seed+7);
+      return;
+    case "farm":case "ranch":{
+      diamond(c,cx,baseY,tw*sz*0.98,it.kind==="ranch"?"#9ccb62":"#8a6a45");
+      c.save();
+      c.beginPath();c.moveTo(cx,baseY-tw*sz/4);c.lineTo(cx+tw*sz/2,baseY);c.lineTo(cx,baseY+tw*sz/4);c.lineTo(cx-tw*sz/2,baseY);c.closePath();c.clip();
+      if(it.kind==="farm"){
+        for(let i=-5;i<6;i++){
+          c.strokeStyle=it.crop;c.lineWidth=5*u;
+          c.beginPath();c.moveTo(cx-tw*sz/2,baseY+i*9*u+tw*sz/4);c.lineTo(cx+tw*sz/2,baseY+i*9*u-tw*sz/4);c.stroke();
+        }
+        c.fillStyle="rgba(255,230,120,.85)";
+        for(let i=0;i<14;i++){const px=cx+(hash(seed,i,1)-0.5)*tw*sz*0.8,py=baseY+(hash(seed,i,2)-0.5)*tw*sz*0.36;
+          c.beginPath();c.arc(px,py,2.4*u,0,7);c.fill();}
+      }else{
+        c.strokeStyle="#8a6a45";c.lineWidth=2.4*u;
+        for(let i=-2;i<3;i++){c.beginPath();c.moveTo(cx-tw*sz/2,baseY+i*12*u);c.lineTo(cx+tw*sz/2,baseY+i*12*u);c.stroke();}
+        [[-24,4],[14,-6],[30,10]].forEach(o=>{
+          ellipse(c,cx+o[0]*u,baseY+o[1]*u,10*u,5.5*u,"#f4efe4");
+          ellipse(c,cx+(o[0]+9)*u,baseY+(o[1]-3)*u,4.5*u,3.6*u,"#e8ddc8");
+          c.fillStyle="#6e4a2f";c.beginPath();c.arc(cx+(o[0]-3)*u,baseY+o[1]*u,3*u,0,7);c.fill();});
+      }
+      c.restore();
+      isoBox(c,cx-tw*sz*0.3,baseY-tw*sz*0.1,tw*0.52,26*u,"#fdeeda","#c6533a",{windows:false,roofStyle:"pyramid"});
+      return;}
+    case "factory":case "power":{
+      const fh=it.kind==="power"?40*u:46*u;
+      isoBox(c,cx-tw*0.12,baseY,w*0.78,fh,it.color,it.roof,opt);
+      signBand(c,cx-tw*0.12,baseY,w*0.78,fh,it.roof,it.sym||"🏭",tw);
+      const chx=cx+w*0.3,chTop=baseY-fh-30*u;
+      c.fillStyle="#9aa2ab";c.fillRect(chx-5*u,chTop,10*u,fh+22*u);
+      c.fillStyle="#c22f22";c.fillRect(chx-5*u,chTop,10*u,7*u);
+      smoke(c,chx,chTop-4*u,u,tNow,seed);
+      return;}
+    case "mine":
+      poly(c,[[cx-52*u,baseY+10*u],[cx-30*u,baseY-34*u],[cx-4*u,baseY-52*u],[cx+34*u,baseY-36*u],[cx+54*u,baseY+10*u]],"#8d7a68");
+      poly(c,[[cx-4*u,baseY-52*u],[cx+34*u,baseY-36*u],[cx+54*u,baseY+10*u],[cx+4*u,baseY+10*u]],"#75624f");
+      ellipse(c,cx+2*u,baseY-4*u,13*u,15*u,"#241a12");
+      c.strokeStyle="#5a4028";c.lineWidth=3*u;
+      c.beginPath();c.moveTo(cx-16*u,baseY+12*u);c.lineTo(cx+24*u,baseY+12*u);c.stroke();
+      c.fillStyle="#454a52";c.fillRect(cx+14*u,baseY+2*u,17*u,10*u);
+      c.fillStyle="#ffc53d";c.beginPath();c.arc(cx+22*u,baseY+2*u,5*u,0,7);c.fill();
+      return;
+    case "palace":{
+      isoBox(c,cx,baseY,w,hgt,it.color,it.roof,Object.assign({},opt,{rooftop:false}));
+      // colunas
+      c.fillStyle="#fffaf0";
+      for(let i=0;i<5;i++){const px=cx+8*u+i*(w*0.1);
+        c.fillRect(px,baseY-hgt+16*u,4.6*u,hgt-18*u);}
+      // cúpula + bandeira
+      const topY=baseY-hgt;
+      c.fillStyle="#17b6a6";
+      c.beginPath();c.arc(cx,topY-4*u,20*u,Math.PI,0);c.closePath();c.fill();
+      c.strokeStyle="#5a4028";c.lineWidth=2.4*u;
+      c.beginPath();c.moveTo(cx,topY-22*u);c.lineTo(cx,topY-46*u);c.stroke();
+      const wav=Math.sin(tNow*0.006+seed)*3*u;
+      poly(c,[[cx,topY-46*u],[cx+24*u,topY-42*u+wav],[cx+24*u,topY-32*u+wav],[cx,topY-35*u]],"#e33b3b");
+      poly(c,[[cx,topY-40*u],[cx+24*u,topY-37*u+wav],[cx+24*u,topY-34*u+wav],[cx,topY-37*u]],"#fff7e6");
+      drawPalm(c,cx-w*0.52,baseY+6*u,tw*0.8,seed+3);
+      drawPalm(c,cx+w*0.52,baseY+6*u,tw*0.8,seed+5);
+      return;}
+    case "church":{
+      isoBox(c,cx,baseY,w*0.86,hgt*0.62,it.color,it.roof,Object.assign({},opt,{roofStyle:"pyramid"}));
+      const tx=cx-w*0.28;
+      isoBox(c,tx,baseY,w*0.34,hgt,"#fffaf0",it.roof,{windows:true,seed:seed,night:night,collectGlow:collectGlow,roofStyle:"pyramid"});
+      c.strokeStyle="#ffc53d";c.lineWidth=3.4*u;c.lineCap="round";
+      const cyTop=baseY-hgt-w*0.12;
+      c.beginPath();c.moveTo(tx,cyTop-14*u);c.lineTo(tx,cyTop+2*u);
+      c.moveTo(tx-6*u,cyTop-8*u);c.lineTo(tx+6*u,cyTop-8*u);c.stroke();
+      return;}
+    case "barracks":
+      isoBox(c,cx,baseY,w,hgt,it.color,it.roof,opt);
+      signBand(c,cx,baseY,w,hgt,"#4c5a38","★",tw);
+      c.strokeStyle="#3a3a3a";c.lineWidth=2.2*u;
+      c.beginPath();c.moveTo(cx+w*0.4,baseY);c.lineTo(cx+w*0.4,baseY-52*u);c.stroke();
+      poly(c,[[cx+w*0.4,baseY-52*u],[cx+w*0.4+20*u,baseY-48*u],[cx+w*0.4,baseY-42*u]],"#5e7a3a");
+      // tanque
+      ellipse(c,cx+w*0.28,baseY+8*u,17*u,7*u,"#4c5a38");
+      c.fillStyle="#5e7a3a";c.fillRect(cx+w*0.28-10*u,baseY-4*u,20*u,9*u);
+      c.strokeStyle="#3d4a2c";c.lineWidth=3.4*u;
+      c.beginPath();c.moveTo(cx+w*0.28+8*u,baseY-2*u);c.lineTo(cx+w*0.28+30*u,baseY-8*u);c.stroke();
+      return;
+    case "statue":
+      isoBox(c,cx,baseY,w*0.5,22*u,"#c8ccd2","#9aa2ab",{windows:false});
+      c.fillStyle="#b8862e";
+      c.beginPath();c.arc(cx,baseY-58*u,8*u,0,7);c.fill();
+      c.fillRect(cx-6*u,baseY-52*u,12*u,30*u);
+      c.strokeStyle="#b8862e";c.lineWidth=6*u;c.lineCap="round";
+      c.beginPath();c.moveTo(cx+4*u,baseY-46*u);c.lineTo(cx+24*u,baseY-62*u);c.stroke();
+      c.beginPath();c.moveTo(cx-4*u,baseY-46*u);c.lineTo(cx-16*u,baseY-34*u);c.stroke();
+      return;
+    case "bank":
+      isoBox(c,cx,baseY,w,hgt,it.color,it.roof,Object.assign({},opt,{rooftop:false}));
+      c.fillStyle="#fffaf0";
+      for(let i=0;i<4;i++)c.fillRect(cx+6*u+i*(w*0.11),baseY-hgt+14*u,5*u,hgt-16*u);
+      signBand(c,cx,baseY,w,hgt,"#8a6a1f","$",tw);
+      return;
+    case "radio":{
+      isoBox(c,cx,baseY,w*0.7,30*u,"#e8e2d4","#a51f1f",{windows:true,seed:seed,night:night});
+      const tx=cx,topY=baseY-hgt;
+      c.strokeStyle="#5a626c";c.lineWidth=3*u;
+      c.beginPath();c.moveTo(tx-14*u,baseY-24*u);c.lineTo(tx,topY);c.lineTo(tx+14*u,baseY-24*u);c.stroke();
+      c.lineWidth=1.8*u;
+      for(let i=1;i<5;i++){const yy=baseY-24*u-(hgt-24*u)*i/5,ww=14*u*(1-i/5);
+        c.beginPath();c.moveTo(tx-ww,yy);c.lineTo(tx+ww,yy);c.stroke();}
+      const pulse=0.5+0.5*Math.sin(tNow*0.005);
+      c.fillStyle="rgba(227,59,59,"+(0.4+0.6*pulse)+")";
+      c.beginPath();c.arc(tx,topY,4.4*u,0,7);c.fill();
+      if(night>0.3)glowPts.push([tx,topY,16*u,"255,90,80"]);
+      return;}
+    case "port":{
+      diamond(c,cx,baseY,tw*sz*0.98,"#c9a877");
+      c.strokeStyle="#8a6a45";c.lineWidth=3*u;
+      for(let i=-3;i<4;i++){c.beginPath();c.moveTo(cx-tw*sz/2,baseY+i*10*u);c.lineTo(cx+tw*sz/2,baseY+i*10*u);c.stroke();}
+      isoBox(c,cx-tw*sz*0.26,baseY-tw*sz*0.08,tw*0.72,34*u,it.color,it.roof,{windows:true,seed:seed,night:night});
+      // guindaste
+      const gx=cx+tw*sz*0.22;
+      c.strokeStyle="#c6533a";c.lineWidth=4.4*u;c.lineCap="round";
+      c.beginPath();c.moveTo(gx,baseY+6*u);c.lineTo(gx,baseY-58*u);c.lineTo(gx+44*u,baseY-70*u);c.stroke();
+      c.lineWidth=2*u;c.beginPath();c.moveTo(gx+38*u,baseY-69*u);c.lineTo(gx+38*u,baseY-40*u);c.stroke();
+      c.fillStyle="#17b6a6";c.fillRect(gx+26*u,baseY-40*u,24*u,15*u);
+      // contêineres
+      [["#e33b3b",-6,12],["#2e7db8",16,16],["#ffc53d",4,26]].forEach(o=>{
+        c.fillStyle=o[0];c.fillRect(cx+o[1]*u,baseY+o[2]*u,26*u,13*u);});
+      return;}
+    case "casino":{
+      isoBox(c,cx,baseY,w,hgt,it.color,it.roof,Object.assign({},opt,{rooftop:false}));
+      signBand(c,cx,baseY,w,hgt,"#e33b3b","♦",tw);
+      const topY=baseY-hgt;
+      for(let i=0;i<7;i++){
+        const px=cx-w*0.42+i*w*0.14,py=topY-w*0.1+Math.abs(i-3)*3*u;
+        const on=Math.sin(tNow*0.008+i*1.7)>0;
+        c.fillStyle=on?"#ffd97a":"#8a6a1f";
+        c.beginPath();c.arc(px,py,3.6*u,0,7);c.fill();
+        if(on&&night>0.2)glowPts.push([px,py,12*u,"255,205,110"]);
+      }
+      drawPalm(c,cx-w*0.55,baseY+8*u,tw*0.85,seed+2);
+      drawPalm(c,cx+w*0.55,baseY+8*u,tw*0.85,seed+6);
+      return;}
+    case "market":{
+      diamond(c,cx,baseY,tw*0.98,"#e3d3ae");
+      const cols=["#e33b3b","#ffc53d","#17b6a6","#ff5e8a"];
+      [[-18,-4],[14,-8],[-4,10],[20,8]].forEach((o,i)=>{
+        c.fillStyle="#a9743f";c.fillRect(cx+(o[0]-11)*u,baseY+o[1]*u,22*u,9*u);
+        c.fillStyle=cols[i%4];
+        c.beginPath();c.moveTo(cx+(o[0]-14)*u,baseY+o[1]*u);
+        c.quadraticCurveTo(cx+o[0]*u,baseY+(o[1]-17)*u,cx+(o[0]+14)*u,baseY+o[1]*u);
+        c.closePath();c.fill();});
+      return;}
+    case "tower":
+      isoBox(c,cx,baseY,w,hgt,it.color,it.roof,opt);
+      if(it.sign)signBand(c,cx,baseY,w,hgt,it.sign,it.sym||"★",tw);
+      return;
+    default: /* shop e genéricos */
+      isoBox(c,cx,baseY,w,hgt,it.color||"#e8e2d4",it.roof||"#8a6a45",opt);
+      signBand(c,cx,baseY,w,hgt,it.sign||it.roof||"#8a6a45",it.sym||"★",tw);
+      return;
+  }
+}
+function canPlaceAt(it,x,y){
+  const sz=it.size||1;
+  if(x<0||y<0||x+sz>GRID||y+sz>GRID)return false;
+  for(let j=0;j<sz;j++)for(let i=0;i<sz;i++){
+    const c=S.grid[y+j][x+i];
+    if(c.b||c.r)return false;
+    if(c.t===2)return false;
+    if(c.t===1&&!["quiosque","palmeira","porto","marina","pedra","hotel"].includes(it.id))return false;
+  }
+  return true;
+}
+function drawScene(tNow){
+  const night=nightFactor();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // céu/mar de fundo
+  const g=ctx.createLinearGradient(0,0,0,viewH);
+  if(night>0.5){g.addColorStop(0,"#0a2e4a");g.addColorStop(1,"#0d4a66");}
+  else if(night>0){g.addColorStop(0,"#f2a56b");g.addColorStop(0.5,"#7ec8e3");g.addColorStop(1,"#1b9ec4");}
+  else{g.addColorStop(0,"#8fd8f2");g.addColorStop(0.45,"#3db6dc");g.addColorStop(1,"#1788b4");}
+  ctx.fillStyle=g;ctx.fillRect(0,0,viewW,viewH);
+  if(night>0.4){
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    for(let i=0;i<70;i++){const sx=hash(i,3,1)*viewW,sy=hash(i,7,2)*viewH*0.4;
+      ctx.globalAlpha=night*(0.4+0.6*hash(i,1,9));ctx.fillRect(sx,sy,2,2);}
+    ctx.globalAlpha=1;
+    ellipse(ctx,viewW-70,58,22,22,"#f6ecd4");
+    ellipse(ctx,viewW-80,52,18,18,"#0a2e4a");
+  }else{
+    ellipse(ctx,viewW-74,60,26,26,"rgba(255,214,90,.95)");
+    ellipse(ctx,viewW-74,60,38,38,"rgba(255,214,90,.25)");
+  }
+  // nuvens
+  ctx.fillStyle="rgba(255,255,255,"+(0.75-night*0.45)+")";
+  clouds.forEach(cl=>{
+    cl.x+=cl.v*(speed===0?0.15:1); if(cl.x>viewW+140)cl.x=-140;
+    [[0,0,34],[30,6,26],[-30,7,24]].forEach(o=>{
+      ctx.beginPath();ctx.ellipse(cl.x+o[0]*cl.s,cl.y+o[1]*cl.s,o[2]*cl.s,o[2]*0.42*cl.s,0,0,7);ctx.fill();});
+  });
+  glowPts=[];
+  const tw=TILE_W*cam.zoom;
+  for(let s=0;s<GRID*2-1;s++)
+    for(let x=Math.max(0,s-GRID+1);x<=Math.min(GRID-1,s);x++){
+      const y=s-x,p=w2s(x,y);
+      if(p[0]<-tw||p[0]>viewW+tw||p[1]<-tw*2.4||p[1]>viewH+tw)continue;
+      drawTerrain(x,y,p[0],p[1],tw,tNow);
+      if(S.grid[y][x].r)drawRoad(x,y,p[0],p[1],tw,night);
+    }
+  // agentes + construções ordenados por profundidade
+  const drawables=[];
+  Object.values(S.buildings).forEach(b=>{
+    const sz=BYID[b.type].size||1;
+    drawables.push({d:b.x+b.y+sz*1.4,kind:"b",b:b});
+  });
+  agents.cars.forEach(a=>drawables.push({d:a.x+a.y+0.6,kind:"car",a:a}));
+  agents.peds.forEach(a=>drawables.push({d:a.x+a.y+0.6,kind:"ped",a:a}));
+  agents.boats.forEach(a=>drawables.push({d:a.x+a.y+0.4,kind:"boat",a:a}));
+  drawables.sort((a,b)=>a.d-b.d);
+  drawables.forEach(dr=>{
+    if(dr.kind==="b"){
+      const b=dr.b,sz=BYID[b.type].size||1;
+      const p=w2s(b.x+(sz-1)/2,b.y+(sz-1)/2);
+      if(p[0]<-tw*2||p[0]>viewW+tw*2||p[1]<-tw*4||p[1]>viewH+tw*2)return;
+      drawBuildingShape(ctx,b,p[0],p[1],tw,tNow,night,true);
+      if(b.warn&&cam.zoom>0.45){
+        ctx.font="900 "+Math.round(15*cam.zoom+4)+"px Archivo,sans-serif";
+        ctx.textAlign="center";
+        ctx.fillText("⚠️",p[0],p[1]-(BYID[b.type].h||36)*cam.zoom-16);
+      }
+    }else if(dr.kind==="car"){
+      const a=dr.a,p=w2s(a.x,a.y),u=cam.zoom;
+      const bridge=cell(Math.round(a.x),Math.round(a.y))&&cell(Math.round(a.x),Math.round(a.y)).t===2;
+      const by=p[1]-(bridge?13*u:0);
+      ellipse(ctx,p[0],by+4*u,15*u,6*u,"rgba(0,0,0,.25)");
+      ctx.fillStyle=a.color;
+      ctx.beginPath();ctx.roundRect(p[0]-15*u,by-9*u,30*u,11*u,4*u);ctx.fill();
+      ctx.fillStyle=shade(a.color,0.75);
+      ctx.beginPath();ctx.roundRect(p[0]-9*u,by-16*u,17*u,9*u,3*u);ctx.fill();
+      ctx.fillStyle="#22262c";
+      [[-9,2],[9,2]].forEach(o=>{ctx.beginPath();ctx.arc(p[0]+o[0]*u,by+o[1]*u,3.6*u,0,7);ctx.fill();});
+      if(night>0.3)glowPts.push([p[0]+16*u,by-4*u,12*u,"255,230,150"]);
+    }else if(dr.kind==="ped"){
+      const a=dr.a,p=w2s(a.x,a.y),u=cam.zoom;
+      const bob=Math.abs(Math.sin(tNow*0.01+a.ph))*2.4*u;
+      ctx.strokeStyle="#3a2e28";ctx.lineWidth=2.6*u;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(p[0],p[1]-8*u-bob);ctx.lineTo(p[0]-3.4*u,p[1]);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(p[0],p[1]-8*u-bob);ctx.lineTo(p[0]+3.4*u,p[1]);ctx.stroke();
+      ctx.fillStyle=a.color;ctx.fillRect(p[0]-3.6*u,p[1]-16*u-bob,7.2*u,9*u);
+      ctx.fillStyle="#e8b48c";ctx.beginPath();ctx.arc(p[0],p[1]-19*u-bob,3.8*u,0,7);ctx.fill();
+      ctx.fillStyle="#f2dd9e";ctx.beginPath();ctx.ellipse(p[0],p[1]-21*u-bob,5.6*u,1.9*u,0,0,7);ctx.fill();
+    }else{
+      const a=dr.a,p=w2s(a.x,a.y),u=cam.zoom;
+      const bobY=Math.sin(tNow*0.002+a.ph)*2.4*u;
+      ellipse(ctx,p[0],p[1]+6*u,26*u,8*u,"rgba(0,40,60,.3)");
+      poly(ctx,[[p[0]-24*u,p[1]+bobY],[p[0]+24*u,p[1]+bobY],[p[0]+15*u,p[1]+10*u+bobY],[p[0]-15*u,p[1]+10*u+bobY]],a.color);
+      ctx.strokeStyle="#6e4a2f";ctx.lineWidth=2.6*u;
+      ctx.beginPath();ctx.moveTo(p[0],p[1]+bobY);ctx.lineTo(p[0],p[1]-34*u+bobY);ctx.stroke();
+      poly(ctx,[[p[0]+2*u,p[1]-33*u+bobY],[p[0]+2*u,p[1]-4*u+bobY],[p[0]+19*u,p[1]-4*u+bobY]],"#fffaf0");
+      poly(ctx,[[p[0]-2*u,p[1]-29*u+bobY],[p[0]-2*u,p[1]-4*u+bobY],[p[0]-15*u,p[1]-4*u+bobY]],"#f2dd9e");
+      if(night>0.3)glowPts.push([p[0],p[1]-8*u+bobY,11*u,"255,205,110"]);
+    }
+  });
+  // fantasma da construção / cursor
+  if(hover&&tool!=="move"&&inGrid(hover.x,hover.y)){
+    const it=selItem,sz=tool==="build"?(it.size||1):1;
+    const ok=tool==="demolish"?true:canPlaceAt(it,hover.x,hover.y);
+    for(let j=0;j<sz;j++)for(let i=0;i<sz;i++){
+      const p=w2s(hover.x+i,hover.y+j);
+      diamond(ctx,p[0],p[1],tw-2,ok?"rgba(67,209,124,.45)":"rgba(227,59,59,.5)");
+    }
+    if(tool==="build"&&it.kind!=="terrain"&&it.kind!=="road"){
+      const p=w2s(hover.x+(sz-1)/2,hover.y+(sz-1)/2);
+      ctx.globalAlpha=0.72;
+      drawBuildingShape(ctx,{type:it.id,seed:7},p[0],p[1],tw,tNow,night,false);
+      ctx.globalAlpha=1;
+    }
+  }
+  // noite + brilhos
+  if(night>0.02){
+    ctx.fillStyle="rgba(8,18,48,"+(night*0.42)+")";
+    ctx.fillRect(0,0,viewW,viewH);
+  }
+  if(glowPts.length){
+    ctx.globalCompositeOperation="lighter";
+    glowPts.forEach(gp=>{
+      const rg=ctx.createRadialGradient(gp[0],gp[1],0,gp[0],gp[1],gp[2]*2.1);
+      rg.addColorStop(0,"rgba("+gp[3]+",.55)");
+      rg.addColorStop(1,"rgba("+gp[3]+",0)");
+      ctx.fillStyle=rg;ctx.beginPath();ctx.arc(gp[0],gp[1],gp[2]*2.1,0,7);ctx.fill();
+    });
+    ctx.globalCompositeOperation="source-over";
+  }
+}
+/* agentes */
+const CAR_COLORS=["#e33b3b","#ffc53d","#17b6a6","#f4f7f5","#2e7db8","#ff8a3d"];
+const PED_COLORS=["#e33b3b","#ffc53d","#17b6a6","#7b5cd6","#ff5e8a","#2e7db8"];
+function roadTiles(){const out=[];for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++)if(S.grid[y][x].r)out.push([x,y]);return out;}
+function waterTiles(){const out=[];for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++)if(S.grid[y][x].t===2&&!S.grid[y][x].r)out.push([x,y]);return out;}
+function plazaTiles(){const out=[];for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++)if(S.grid[y][x].t===4||S.grid[y][x].r)out.push([x,y]);return out;}
+function spawnAgents(){
+  if(!stats)return;
+  const roads=roadTiles(),waters=waterTiles(),plazas=plazaTiles();
+  const wantCars=clamp(Math.round(stats.pop/26),0,26);
+  while(agents.cars.length<wantCars&&roads.length){
+    const t=roads[Math.floor(Math.random()*roads.length)];
+    agents.cars.push({x:t[0],y:t[1],tx:t[0],ty:t[1],color:CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)],sp:0.028+Math.random()*0.02});
+  }
+  agents.cars.length=Math.min(agents.cars.length,wantCars);
+  const wantPeds=clamp(Math.round(stats.pop/15),0,34);
+  while(agents.peds.length<wantPeds&&plazas.length){
+    const t=plazas[Math.floor(Math.random()*plazas.length)];
+    agents.peds.push({x:t[0],y:t[1],tx:t[0],ty:t[1],color:PED_COLORS[Math.floor(Math.random()*PED_COLORS.length)],sp:0.012+Math.random()*0.01,ph:Math.random()*9});
+  }
+  agents.peds.length=Math.min(agents.peds.length,wantPeds);
+  while(agents.boats.length<7&&waters.length){
+    const t=waters[Math.floor(Math.random()*waters.length)];
+    agents.boats.push({x:t[0],y:t[1],tx:t[0],ty:t[1],color:CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)],sp:0.008+Math.random()*0.008,ph:Math.random()*9});
+  }
+}
+function stepAgent(a,validFn){
+  const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
+  if(d<0.06){
+    const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(o=>validFn(Math.round(a.x)+o[0],Math.round(a.y)+o[1]));
+    if(!opts.length){a.tx=Math.round(a.x);a.ty=Math.round(a.y);return;}
+    const o=opts[Math.floor(Math.random()*opts.length)];
+    a.tx=Math.round(a.x)+o[0];a.ty=Math.round(a.y)+o[1];
+  }else{a.x+=dx/d*a.sp;a.y+=dy/d*a.sp;}
+}
+function stepAgents(){
+  if(speed===0)return;
+  const steps=speed===3?3:1;
+  for(let i=0;i<steps;i++){
+    agents.cars.forEach(a=>stepAgent(a,(x,y)=>{const c=cell(x,y);return c&&c.r;}));
+    agents.peds.forEach(a=>stepAgent(a,(x,y)=>{const c=cell(x,y);return c&&(c.r||c.t===4||c.t===1);}));
+    agents.boats.forEach(a=>stepAgent(a,(x,y)=>{const c=cell(x,y);return c&&c.t===2&&!c.r;}));
+  }
+}
+/* ================= Construir / demolir ================= */
+function toast(msg){
+  const el=$("#toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
+}
+function sfx(freq,dur,type,vol){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.06,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(dur||0.12));
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(dur||0.12));
+  }catch(e){}
+}
+function sfxCoin(){sfx(880,0.1,"triangle",0.07);setTimeout(()=>sfx(1320,0.14,"triangle",0.07),90);}
+function sfxBuild(){sfx(220,0.09,"square",0.04);}
+function spend(cost){
+  if(S.free)return true;
+  if(S.money<cost){toast("💸 Tesouro insuficiente! Custa "+moneyFmt(cost)+". Exporte mais rum, Presidente.");sfx(160,0.16,"sawtooth",0.05);return false;}
+  S.money-=cost;return true;
+}
+function applyAt(x,y,isDrag){
+  if(!inGrid(x,y))return;
+  if(tool==="demolish"){
+    const c=S.grid[y][x];
+    if(c.b){
+      const b=S.buildings[c.b],sz=BYID[b.type].size||1;
+      if(b.type==="palacio"){toast("🏛️ Demolir o próprio palácio? Nem pensar, Presidente.");return;}
+      for(let j=0;j<sz;j++)for(let i=0;i<sz;i++)S.grid[b.y+j][b.x+i].b=0;
+      delete S.buildings[c.b];sfx(120,0.18,"sawtooth",0.06);
+      if(!isDrag)toast("🧨 Demolido. O Jornal da Ilha chamou de “revitalização”.");
+    }else if(c.r){c.r=0;sfx(140,0.12,"sawtooth",0.05);}
+    stats=computeStats();updateHUD();return;
+  }
+  if(tool!=="build")return;
+  const it=selItem;
+  if(it.kind==="terrain"){
+    const half=Math.floor(brush/2);let changed=0;
+    for(let j=-half;j<=half;j++)for(let i=-half;i<=half;i++){
+      const c=cell(x+i,y+j);if(!c||c.b)continue;
+      if(c.t!==it.terr){if(!spend(it.cost))return;c.t=it.terr;changed++;}
+    }
+    if(changed)sfxBuild();
+  }else if(it.kind==="road"){
+    const half=brush>=3?1:0;
+    for(let j=-half;j<=half;j++)for(let i=-half;i<=half;i++){
+      const c=cell(x+i,y+j);if(!c||c.b||c.r===it.road)continue;
+      if(!spend(it.cost))return;
+      c.r=it.road;sfxBuild();
+    }
+  }else{
+    if(!canPlaceAt(it,x,y)){if(!isDrag)toast("🚫 Não cabe aí, Presidente. Precisa de chão livre (porto e marina vão na areia).");return;}
+    if(!spend(it.cost))return;
+    rawPlace(S,it.id,x,y);
+    sfxBuild();
+    if(!isDrag)toast("🏗️ "+it.name+" construído!");
+  }
+  stats=computeStats();updateHUD();
+}
+/* entrada: mouse + toque + teclado */
+const pointers=new Map();
+let lastPinch=0,panStart=null,movedDist=0,paintedCells=new Set();
+function stagePos(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+canvas.addEventListener("pointerdown",e=>{
+  canvas.setPointerCapture(e.pointerId);
+  const p=stagePos(e);
+  pointers.set(e.pointerId,p);movedDist=0;
+  if(pointers.size===2){
+    const pts=[...pointers.values()];
+    lastPinch=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    painting=false;panning=true;
+    panStart={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2,camX:cam.x,camY:cam.y};
+    return;
+  }
+  if(e.button===1||e.button===2||tool==="move"){
+    panning=true;panStart={x:p.x,y:p.y,camX:cam.x,camY:cam.y};return;
+  }
+  const t=s2tile(p.x,p.y);hover=t;
+  pushUndo();painting=true;paintedCells=new Set();
+  applyAt(t.x,t.y,false);
+  paintedCells.add(t.x+","+t.y);
+});
+canvas.addEventListener("pointermove",e=>{
+  const p=stagePos(e);
+  if(pointers.has(e.pointerId))pointers.set(e.pointerId,p);
+  const t=s2tile(p.x,p.y);hover=t;
+  if(pointers.size===2&&panning){
+    const pts=[...pointers.values()];
+    const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    if(lastPinch>0)zoomAt((pts[0].x+pts[1].x)/2,(pts[0].y+pts[1].y)/2,d/lastPinch);
+    lastPinch=d;
+    cam.x=panStart.camX+((pts[0].x+pts[1].x)/2-panStart.x);
+    cam.y=panStart.camY+((pts[0].y+pts[1].y)/2-panStart.y);
+    return;
+  }
+  if(panning&&panStart){
+    movedDist+=Math.abs(p.x-panStart.x)+Math.abs(p.y-panStart.y);
+    cam.x=panStart.camX+(p.x-panStart.x);
+    cam.y=panStart.camY+(p.y-panStart.y);
+    return;
+  }
+  if(painting){
+    const key=t.x+","+t.y;
+    if(!paintedCells.has(key)){
+      paintedCells.add(key);
+      const it=selItem;
+      if(tool==="demolish"||it.kind==="terrain"||it.kind==="road"||["palmeira","arvore","floresta","pedra"].includes(it.id))
+        applyAt(t.x,t.y,true);
+    }
+  }
+});
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size===0){painting=false;panning=false;panStart=null;}
+}
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+function zoomAt(sx,sy,factor){
+  const before=s2tile(sx,sy);
+  cam.zoom=clamp(cam.zoom*factor,0.3,2.6);
+  const after=w2s(before.fx,before.fy);
+  cam.x+=sx-after[0];cam.y+=sy-after[1];
+}
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const p=stagePos(e);
+  zoomAt(p.x,p.y,e.deltaY<0?1.12:0.89);
+},{passive:false});
+document.addEventListener("keydown",e=>{
+  if(locked)return;
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();setSpeed(speed===0?1:0);}
+  else if(k==="1")setSpeed(1);
+  else if(k==="2")setSpeed(3);
+  else if(k==="b")setTool("build");
+  else if(k==="m"||k==="v")setTool("move");
+  else if(k==="d"||k==="x")setTool("demolish");
+  else if(k==="e")openEdicts();
+  else if(k==="f")openFactions();
+  else if(k==="j")openArchive();
+  else if(k==="o")openMissions();
+  else if(k==="z"&&(e.ctrlKey||e.metaKey)){e.preventDefault();doUndo();}
+  else if(k==="+"||k==="=")zoomAt(viewW/2,viewH/2,1.18);
+  else if(k==="-")zoomAt(viewW/2,viewH/2,0.85);
+  else if(k==="arrowleft")cam.x+=60;
+  else if(k==="arrowright")cam.x-=60;
+  else if(k==="arrowup")cam.y+=60;
+  else if(k==="arrowdown")cam.y-=60;
+  else if(k==="escape")document.querySelectorAll(".overlay.open").forEach(o=>{if(o.id!=="eventOverlay")o.classList.remove("open");});
+});
+/* ================= Interface ================= */
+function setTool(t){
+  tool=t;
+  $("#toolMove").classList.toggle("on",t==="move");
+  $("#toolBuild").classList.toggle("on",t==="build");
+  $("#toolDemolish").classList.toggle("on",t==="demolish");
+  updateSelInfo();
+}
+function setSpeed(s){
+  speed=s;
+  document.querySelectorAll("#speedSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.speed===s));
+}
+function updateSelInfo(){
+  const el=$("#selinfo");
+  if(tool==="move"){el.innerHTML="✋ <b>Mover câmera</b> — arraste o mapa. Scroll ou pinça = zoom. Teclas: B construir · D demolir · E editos · J jornal.";return;}
+  if(tool==="demolish"){el.innerHTML="🧨 <b>Demolir</b> — toque numa construção ou estrada para derrubar. O palácio, não.";return;}
+  const it=selItem;
+  const bits=[];
+  if(it.cap)bits.push(it.cap+" moradores");
+  if(it.jobs)bits.push(it.jobs+" empregos");
+  if(it.export)bits.push("exporta "+moneyFmt(it.export)+"/mês");
+  if(it.tourism)bits.push("turismo "+moneyFmt(it.tourism)+"/mês");
+  if(it.power)bits.push(it.power<0?"gera "+(-it.power)+" de energia":"usa "+it.power+" de energia");
+  if(it.maint)bits.push("manutenção "+moneyFmt(it.maint)+"/mês");
+  el.innerHTML="<b>"+it.name+"</b> · <span class='cost'>"+moneyFmt(it.cost)+"</span>"+
+    (bits.length?" · "+bits.join(" · "):"")+"<br>"+it.desc;
+}
+function buildTabs(){
+  const nav=$("#tabs");nav.innerHTML="";
+  CATS.forEach(cat=>{
+    const b=document.createElement("button");
+    b.className="tab"+(cat.id===selCat?" on":"");
+    b.textContent=cat.label;
+    b.onclick=()=>{selCat=cat.id;buildTabs();buildItems();};
+    nav.appendChild(b);
+  });
+}
+function previewCanvas(it){
+  const cv=document.createElement("canvas");cv.width=188;cv.height=142;
+  const c=cv.getContext("2d");
+  const g=c.createLinearGradient(0,0,0,142);
+  g.addColorStop(0,"#8fd8f2");g.addColorStop(1,"#cdeeda");
+  c.fillStyle=g;c.fillRect(0,0,188,142);
+  if(it.kind==="terrain"){
+    const cols=["#65ba58","#f2dd9e","#22a5cc","#b08954","#e8e2d4"];
+    diamond(c,94,84,150,cols[it.terr]);
+    if(it.terr===1)drawPalm(c,70,84,72,3);
+    if(it.terr===0)drawTree(c,94,88,84,5);
+    if(it.terr===2){c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=3;
+      c.beginPath();c.moveTo(60,86);c.quadraticCurveTo(94,74,128,86);c.stroke();}
+    return cv;
+  }
+  if(it.kind==="road"){
+    diamond(c,94,84,150,"#65ba58");
+    diamond(c,94,84,150,"#cbbfa5");
+    diamond(c,94,84,it.road===2?135:117,"#454a52");
+    c.strokeStyle=it.road===2?"#ffc53d":"#fff";c.lineWidth=4;c.setLineDash([10,9]);
+    c.beginPath();c.moveTo(30,84);c.lineTo(158,84);c.stroke();c.setLineDash([]);
+    return cv;
+  }
+  diamond(c,94,104,150,["porto","marina","quiosque","palmeira"].includes(it.id)?"#f2dd9e":"#65ba58");
+  const sz=it.size||1;
+  drawBuildingShape(c,{type:it.id,seed:11},94,104,sz===2?76:92,1200,0,false);
+  return cv;
+}
+function buildItems(){
+  const box=$("#items");box.innerHTML="";
+  ITEMS.filter(i=>i.cat===selCat).forEach(it=>{
+    const b=document.createElement("button");
+    b.className="item"+(selItem===it&&tool==="build"?" on":"");
+    b.appendChild(previewCanvas(it));
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=it.name;
+    const pr=document.createElement("span");pr.className="pr";pr.textContent=moneyFmt(it.cost);
+    b.appendChild(nm);b.appendChild(pr);
+    b.onclick=()=>{selItem=it;setTool("build");buildItems();sfx(660,0.06,"triangle",0.04);};
+    box.appendChild(b);
+  });
+}
+function updateHUD(){
+  if(!stats)stats=computeStats();
+  const s=stats;
+  const monthsToElection=Math.max(0,S.nextElection-S.monthsPlayed);
+  const incCls=s.income>=0?"up":"down";
+  $("#stats").innerHTML=
+    "<span class='stat'>📅 "+MONTHS[S.month]+"/"+S.year+"</span>"+
+    "<span class='stat"+(S.money<0?" warn":"")+"'>💰 "+(S.free?"∞":moneyFmt(S.money))+
+      " <small class='"+incCls+"'>"+(s.income>=0?"+":"")+fmt(s.income)+"/mês</small></span>"+
+    "<span class='stat'>🏦 <small>secreta</small> "+moneyFmt(S.secret)+"</span>"+
+    "<span class='stat'>👥 "+fmt(s.pop)+" <small>/ "+fmt(s.cap)+"</small></span>"+
+    "<span class='stat'>💼 "+fmt(s.jobsFilled)+" <small>/ "+fmt(s.jobs)+" empregos</small></span>"+
+    "<span class='stat"+(s.powerRatio<1?" warn":"")+"'>⚡ "+s.powerProd+" <small>/ "+s.powerCons+"</small></span>"+
+    "<span class='stat'>🚢 <small>exporta</small> "+moneyFmt(s.exports)+"</span>"+
+    "<span class='stat"+(S.scandal>55?" warn":"")+"'>🚨 <small>escândalo</small> "+Math.round(S.scandal)+"%</span>"+
+    "<span class='stat'>🗳️ <small>eleição em</small> "+monthsToElection+" <small>meses</small></span>";
+  $("#islandName").textContent=S.name;
+  $("#approvalPct").textContent=Math.round(S.approval)+"%";
+  $("#approvalBar").style.width=clamp(S.approval,0,100)+"%";
+  $("#factionMini").innerHTML=FACTIONS.map(f=>
+    "<span class='fchip'>"+f.ic+" "+f.name+" <b>"+Math.round(S.factions[f.id])+"%</b></span>").join("");
+  const alerts=[];
+  if(S.money<0)alerts.push("💸 Tesouro no vermelho! Corte gastos ou peça ajuda externa (📜 Editos).");
+  if(s.powerRatio<1)alerts.push("⚡ Falta energia: construa um gerador a diesel (Indústria).");
+  if(s.pop>s.cap*0.92&&s.cap>0)alerts.push("🏠 Falta moradia para quem quer vir para a ilha.");
+  if(s.workers>s.jobs*1.25&&s.pop>60)alerts.push("💼 Desemprego alto: fazendas, fábricas e hotéis geram empregos.");
+  if(!s.cnt.porto)alerts.push("🚢 Sem porto, exportação vale metade. Construa na areia (Governo).");
+  if(S.approval<38)alerts.push("🔥 Aprovação perigosamente baixa: risco de rebelião!");
+  if(S.factions.mil<32)alerts.push("🎖️ Militares insatisfeitos: risco de golpe. Quartéis ajudam.");
+  if(S.scandal>60)alerts.push("⚖️ Escândalo alto: risco de impeachment. Investigue ou devolva dinheiro.");
+  if(monthsToElection<=6)alerts.push("🗳️ Eleição em "+monthsToElection+" meses! Aprovação: "+Math.round(S.approval)+"%.");
+  $("#alerts").innerHTML=alerts.slice(0,3).map((a,i)=>"<div class='alert"+(i>0?" info":"")+"'>"+a+"</div>").join("");
+  const ht=$("#headlineText"); if(ht&&ht.textContent!==S.headline)ht.textContent=S.headline;
+}
+function refreshAll(){
+  stats=computeStats();
+  buildTabs();buildItems();updateSelInfo();updateHUD();spawnAgents();
+}
+/* facções */
+function openFactions(){
+  const list=$("#factionList");list.innerHTML="";
+  FACTIONS.forEach(f=>{
+    const v=Math.round(S.factions[f.id]);
+    const mood=v>=65?"😍 Adorando você":v>=50?"🙂 Satisfeitos":v>=35?"😐 Desconfiados":"😡 Furiosos — perigo!";
+    const d=document.createElement("div");d.className="faction";
+    d.innerHTML="<div class='ic'>"+f.ic+"</div><div class='tx'><b>"+f.name+" · "+mood+"</b><small>"+f.want+"</small>"+
+      "<div class='bar'><i style='width:"+v+"%'></i></div></div><div class='pct'>"+v+"%</div>";
+    list.appendChild(d);
+  });
+  $("#factionsOverlay").classList.add("open");
+}
+/* editos + políticas + ajuda externa */
+function openEdicts(){
+  const pol=$("#policyBox");pol.innerHTML="";
+  const mkPolicy=(label,cur,labels,set)=>{
+    const d=document.createElement("div");d.className="policy";
+    d.innerHTML="<b>"+label+"</b>";
+    const seg=document.createElement("div");seg.className="seg";
+    labels.forEach((lb,i)=>{
+      const b=document.createElement("button");
+      b.textContent=lb;if(i===cur)b.className="on";
+      b.onclick=()=>{set(i);stats=computeStats();updateHUD();openEdicts();};
+      seg.appendChild(b);
+    });
+    d.appendChild(seg);pol.appendChild(d);
+  };
+  mkPolicy("🧾 Impostos",S.tax,["Baixo","Médio","Alto"],v=>{
+    if(v>S.tax)bumpFaction("cap",-4); if(v<S.tax)bumpFaction("cap",4);
+    S.tax=v;toast("🧾 Impostos agora: "+["baixos","médios","altos"][v]+".");});
+  mkPolicy("💵 Salários públicos",S.wage,["Baixo","Médio","Alto"],v=>{
+    if(v>S.wage){bumpFaction("com",5);bumpFaction("mil",3);}
+    if(v<S.wage){bumpFaction("com",-5);bumpFaction("mil",-4);}
+    S.wage=v;toast("💵 Salários agora: "+["baixos","médios","altos"][v]+".");});
+  const list=$("#edictList");list.innerHTML="";
+  EDICTS.forEach(e=>{
+    const d=document.createElement("div");d.className="edict";
+    const active=!!S.edicts[e.id];
+    d.innerHTML="<div class='tx'><b>"+e.ic+" "+e.name+(e.cost?" · "+moneyFmt(e.cost)+"/mês":"")+(e.one?" · "+moneyFmt(e.one):"")+
+      "</b><small>"+e.desc+"</small></div>";
+    const b=document.createElement("button");
+    if(e.one!==undefined&&!e.cost){
+      b.textContent="Decretar";
+      b.onclick=()=>{
+        if(e.id==="eleicao_antecipada"){
+          $("#edictsOverlay").classList.remove("open");
+          S.nextElection=S.monthsPlayed;holdElection();return;
+        }
+        if(e.one&&!S.free&&S.money<e.one){toast("💸 Tesouro insuficiente para esse decreto.");return;}
+        pay(e.one||0);
+        Object.entries(e.fx||{}).forEach(([k,v])=>bumpFaction(k,v));
+        if(e.id==="banquete"){bumpAll(4);headline2("🍽️ Jornal da Ilha: banquete no palácio reúne líderes das facções. Lagosta e reconciliação.");}
+        if(e.id==="prender"){S.scandal=clamp(S.scandal-14,0,100);S.approval=clamp(S.approval-5,3,97);
+          headline2("🔒 Jornal da Ilha: líderes da oposição presos. Imprensa internacional protesta.");}
+        if(e.id==="anistia"){S.approval=clamp(S.approval+6,3,97);S.scandal=clamp(S.scandal-8,0,100);
+          headline2("🕊️ Jornal da Ilha: anistia geral! Presos políticos soltos sob aplausos e vaias militares.");}
+        stats=computeStats();updateHUD();openEdicts();sfxCoin();
+      };
+    }else{
+      b.textContent=active?"✅ Ativo — revogar":"Decretar";
+      if(active)b.className="on";
+      b.onclick=()=>{
+        S.edicts[e.id]=!active;
+        if(!active){
+          Object.entries(e.fx||{}).forEach(([k,v])=>bumpFaction(k,v));
+          toast("📜 Edito decretado: "+e.name);
+          if(e.id==="conta_secreta")setHeadline("🏦 Jornal da Ilha: Presidente cria “fundo de reserva estratégico”. Ninguém sabe onde fica.");
+          if(e.id==="lei_marcial")setHeadline("🎖️ Jornal da Ilha: lei marcial decretada. Toque de recolher às 22h.");
+          if(e.id==="imprensa")setHeadline("📰 Jornal da Ilha: imprensa livre! Agora podemos criticar o Presidente. (Com respeito.)");
+        }else{
+          Object.entries(e.fx||{}).forEach(([k,v])=>bumpFaction(k,-v*0.6));
+          toast("📜 Edito revogado: "+e.name);
+        }
+        stats=computeStats();updateHUD();openEdicts();
+      };
+    }
+    d.appendChild(b);list.appendChild(d);
+  });
+  const fb=$("#foreignBox");fb.innerHTML="";
+  const aid=(key,label,desc,fn)=>{
+    const cool=S.aidCool[key];
+    const d=document.createElement("div");d.className="edict";
+    d.innerHTML="<div class='tx'><b>"+label+"</b><small>"+desc+"</small></div>";
+    const b=document.createElement("button");
+    b.textContent=cool>0?"Aguardar "+cool+" meses":"Pedir ajuda";
+    b.disabled=cool>0;
+    b.onclick=()=>{fn();S.aidCool[key]=24;stats=computeStats();updateHUD();openEdicts();sfxCoin();};
+    d.appendChild(b);fb.appendChild(d);
+  };
+  aid("eua","🇺🇸 Ajuda dos Estados Unidos","+$ 14.000. Capitalistas +8, comunistas −10, nacionalistas −6.",
+    ()=>{if(!S.free)S.money+=14000;bumpFaction("cap",8);bumpFaction("com",-10);bumpFaction("nac",-6);
+      headline2("🇺🇸 Imprensa internacional: EUA enviam ajuda a Santa Maré. “Contra o comunismo”, diz Washington.");});
+  aid("urss","☭ Ajuda da União Soviética","+$ 14.000. Comunistas +8, capitalistas −10, nacionalistas −6.",
+    ()=>{if(!S.free)S.money+=14000;bumpFaction("com",8);bumpFaction("cap",-10);bumpFaction("nac",-6);
+      headline2("☭ Imprensa internacional: navios soviéticos descarregam ajuda em Santa Maré.");});
+  $("#edictsOverlay").classList.add("open");
+}
+/* objetivos */
+function openMissions(){
+  stats=computeStats();
+  const list=$("#missionList");list.innerHTML="";
+  MISSIONS.forEach(m=>{
+    const v=m.val(stats),done=!!S.claimed[m.id];
+    const pct=clamp(v/m.goal*100,0,100);
+    const d=document.createElement("div");d.className="mission"+(done?" done":"");
+    d.innerHTML="<div class='ic'>"+m.ic+"</div><div class='tx'><b>"+m.name+(done?" ✅":"")+"</b><small>"+m.desc+
+      " · "+fmt(Math.min(v,m.goal))+" / "+fmt(m.goal)+"</small><div class='bar'><i style='width:"+pct+"%'></i></div></div>"+
+      "<div class='rew'>+"+moneyFmt(m.reward)+(m.secret?" 🏦":"")+"</div>";
+    list.appendChild(d);
+  });
+  $("#missionsOverlay").classList.add("open");
+}
+/* arquivo / jornal */
+function openArchive(){
+  const list=$("#archiveList");list.innerHTML="";
+  ARCHIVE.forEach(a=>{
+    const d=document.createElement("div");d.className="archive-card";
+    d.innerHTML="<div class='archive-head'><span class='archive-year'>"+a.year+"</span>"+
+      "<span class='badge "+a.cls+"'>"+a.status+"</span></div>"+
+      "<b>"+a.title+"</b><p>"+a.text+"</p>"+
+      "<a href='"+a.url+"' target='_blank' rel='noopener noreferrer'>🔗 Fonte: "+a.source+"</a>";
+    list.appendChild(d);
+  });
+  $("#archiveOverlay").classList.add("open");
+}
+function injectArchiveUI(){
+  const style=document.createElement("style");
+  style.textContent=
+    "#headlineBar{display:flex;align-items:center;gap:10px;background:#f6ecd4;color:#33261a;padding:6px 14px;"+
+    "border-bottom:2px solid #c9a877;font-weight:800;font-size:14px;cursor:pointer;z-index:5}"+
+    "#headlineBar .tag{background:#a51f1f;color:#fff7e6;border-radius:6px;padding:2px 8px;font-size:11px;"+
+    "letter-spacing:.1em;white-space:nowrap}"+
+    "#headlineText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}"+
+    ".archive-card{background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px}"+
+    ".archive-card b{font-size:16px;display:block;margin:6px 0 2px}"+
+    ".archive-card p{color:var(--ink);opacity:.92;font-size:14px}"+
+    ".archive-card a{color:var(--sun);font-weight:900;font-size:13.5px}"+
+    ".archive-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}"+
+    ".archive-year{color:var(--muted);font-weight:900;font-size:12.5px;letter-spacing:.06em}"+
+    ".badge{border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;letter-spacing:.05em}"+
+    ".badge.cond{background:#7d1616;color:#ffd9d2}.badge.acordo{background:#8a6a1f;color:#fff3d6}"+
+    ".badge.anulado{background:#1d6e4a;color:#d8ffe9}.badge.invest{background:#274b73;color:#d9ecff}"+
+    ".badge.denunc{background:#6e3a8a;color:#f0ddff}.badge.contexto{background:#3a4a52;color:#e2eef2}"+
+    "@media (min-width:1100px){aside{width:430px}.title b{font-size:22px}.stat{font-size:14.5px}"+
+    "#items{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.item canvas{width:106px;height:80px}}";
+  document.head.appendChild(style);
+  const bar=document.createElement("div");
+  bar.id="headlineBar";bar.title="Abrir o Arquivo da Ilha (tecla J)";
+  bar.innerHTML="<span class='tag'>JORNAL DA ILHA</span><span id='headlineText'></span><span>🗞️ Arquivo ▸</span>";
+  bar.onclick=openArchive;
+  const header=document.querySelector("header");
+  header.after(bar);
+  const btn=document.createElement("button");
+  btn.className="hbtn";btn.id="btnArchive";btn.textContent="🗞️ Jornal";
+  btn.onclick=openArchive;
+  $("#btnEdicts").after(btn);
+  const ov=document.createElement("div");
+  ov.className="overlay";ov.id="archiveOverlay";
+  ov.innerHTML="<div class='modal' style='max-width:760px'>"+
+    "<h2>🗞️ Arquivo da Ilha — corrupção no Brasil real</h2>"+
+    "<p>Os casos que inspiram as cartas de escândalo do jogo, do governo mais longo do Brasil pós-ditadura aos escândalos recentes. "+
+    "Repare nos selos: <b>condenado</b> não é o mesmo que <b>investigado</b>, <b>denunciado</b> ou <b>anulado</b> — e acordo não é sentença. "+
+    "Cada card traz a fonte para você conferir.</p>"+
+    "<div id='archiveList'></div>"+
+    "<div class='row'><button class='bigbtn primary' id='archiveClose'>Voltar ao palácio</button></div></div>";
+  document.body.appendChild(ov);
+  ov.querySelector("#archiveClose").onclick=()=>ov.classList.remove("open");
+  ov.addEventListener("click",e=>{if(e.target===ov)ov.classList.remove("open");});
+}
+/* menu / salvar */
+function renderSlots(){
+  const box=$("#slots");box.innerHTML="";
+  slots.forEach((slot,i)=>{
+    const d=document.createElement("div");d.className="slot";
+    const meta=slot?esc(slot.name)+" · "+MONTHS[slot.month]+"/"+slot.year+" · "+fmt(slot.pop)+" hab. · secreta "+moneyFmt(slot.secret)
+                   :"Espaço vazio";
+    d.innerHTML="<b>Espaço "+(i+1)+"</b><span class='meta'>"+meta+"</span>";
+    const save=document.createElement("button");save.textContent="💾 Salvar aqui";
+    save.onclick=()=>{
+      slots[i]={data:JSON.stringify(serialize(S)),name:S.name,month:S.month,year:S.year,
+        pop:stats?stats.pop:0,secret:S.secret};
+      renderSlots();toast("💾 Ilha salva no espaço "+(i+1)+".");
+    };
+    const load=document.createElement("button");load.textContent="📂 Carregar";
+    load.disabled=!slot;
+    load.onclick=()=>{
+      if(!slot)return;
+      try{S=deserialize(JSON.parse(slot.data));agents={cars:[],peds:[],boats:[]};
+        refreshAll();fitCamera();toast("📂 Ilha carregada. Viva o Presidente!");}
+      catch(e){toast("⚠️ Não consegui carregar esse espaço.");}
+    };
+    d.appendChild(save);d.appendChild(load);box.appendChild(d);
+  });
+  $("#scoreBox").innerHTML="<p>👑 <b>"+Math.floor(S.monthsPlayed/12)+" anos e "+(S.monthsPlayed%12)+" meses</b> no poder · "+
+    S.electionsWon+" eleição(ões) vencida(s) · conta secreta <b>"+moneyFmt(S.secret)+"</b> · aprovação "+Math.round(S.approval)+"%</p>";
+}
+function openMenu(){
+  $("#nameInput").value=S.name;
+  $("#freeMode").checked=S.free;
+  renderSlots();
+  $("#menuOverlay").classList.add("open");
+}
+/* ligação dos botões */
+function wire(){
+  $("#toolMove").onclick=()=>setTool("move");
+  $("#toolBuild").onclick=()=>setTool("build");
+  $("#toolDemolish").onclick=()=>setTool("demolish");
+  $("#btnUndo").onclick=doUndo;
+  document.querySelectorAll("#brushSeg button").forEach(b=>b.onclick=()=>{
+    brush=+b.dataset.brush;
+    document.querySelectorAll("#brushSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  });
+  document.querySelectorAll("#speedSeg button").forEach(b=>b.onclick=()=>setSpeed(+b.dataset.speed));
+  $("#btnDayNight").onclick=()=>{
+    dayMode=dayMode==="auto"?"day":dayMode==="day"?"night":"auto";
+    $("#btnDayNight").textContent=dayMode==="auto"?"🌗 Auto":dayMode==="day"?"☀️ Dia":"🌙 Noite";
+  };
+  $("#zoomIn").onclick=()=>zoomAt(viewW/2,viewH/2,1.22);
+  $("#zoomOut").onclick=()=>zoomAt(viewW/2,viewH/2,0.82);
+  $("#btnFactions").onclick=openFactions;
+  $("#btnEdicts").onclick=openEdicts;
+  $("#btnMissions").onclick=openMissions;
+  $("#btnMenu").onclick=openMenu;
+  $("#btnHelp").onclick=()=>{$("#helpIsland").textContent=S.name;$("#helpOverlay").classList.add("open");};
+  $("#btnStart").onclick=()=>{$("#helpOverlay").classList.remove("open");sfxCoin();};
+  $("#btnSound").onclick=()=>{
+    soundOn=!soundOn;
+    $("#btnSound").textContent=soundOn?"🔊":"🔇";
+    $("#btnSound").setAttribute("aria-pressed",soundOn);
+    if(soundOn)sfxCoin();
+  };
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{
+    b.closest(".overlay").classList.remove("open");});
+  document.querySelectorAll(".overlay").forEach(ov=>{
+    ov.addEventListener("click",e=>{
+      if(e.target===ov&&ov.id!=="eventOverlay"&&ov.id!=="helpOverlay")ov.classList.remove("open");
+    });
+  });
+  $("#btnRename").onclick=()=>{
+    const v=$("#nameInput").value.trim().slice(0,24);
+    if(v){S.name=v;updateHUD();toast("🏝️ A ilha agora se chama "+v+". O hino foi atualizado.");}
+  };
+  $("#freeMode").onchange=e=>{S.free=e.target.checked;updateHUD();
+    toast(S.free?"♾️ Modo livre: tesouro infinito.":"💰 Modo normal: cuide do tesouro.");};
+  $("#btnExport").onclick=async()=>{
+    const code=encodeCity(S);
+    $("#codeBox").value=code;
+    try{await navigator.clipboard.writeText(code);toast("📋 Código copiado! Guarde onde quiser.");}
+    catch(e){$("#codeBox").select();toast("📋 Código gerado na caixa acima — copie com Ctrl+C.");}
+  };
+  $("#btnImport").onclick=()=>{
+    try{S=decodeCity($("#codeBox").value);agents={cars:[],peds:[],boats:[]};
+      refreshAll();fitCamera();$("#menuOverlay").classList.remove("open");
+      toast("📥 Ilha importada. Viva o Presidente!");}
+    catch(e){toast("⚠️ Código inválido. Confira se copiou inteiro.");}
+  };
+  $("#btnPhoto").onclick=()=>{
+    drawScene(performance.now());
+    const a=document.createElement("a");
+    a.download=S.name.toLowerCase().replace(/\s+/g,"-")+".png";
+    a.href=canvas.toDataURL("image/png");a.click();
+    toast("📸 Foto da ilha baixada para o cartão-postal oficial.");
+  };
+  const restart=(full,msg)=>{
+    pushUndo();
+    S=buildIsland(Date.now()%100000,full);
+    agents={cars:[],peds:[],boats:[]};
+    primeMissions();refreshAll();fitCamera();
+    $("#menuOverlay").classList.remove("open");
+    toast(msg);
+  };
+  $("#btnRandom").onclick=()=>restart(true,"🎲 Ilha desenvolvida gerada. Governe, Presidente!");
+  $("#btnNewTerrain").onclick=()=>restart(false,"🏝️ Ilha nova: palácio, porto e sonhos de grandeza.");
+  $("#btnNewCity").onclick=()=>restart(false,"🗑️ Regime novo, do zero. Sem escândalos… ainda.");
+}
+/* laço principal */
+let lastTick=0,lastFrame=0;
+function loop(tNow){
+  requestAnimationFrame(loop);
+  const dt=Math.min(80,tNow-(lastFrame||tNow));lastFrame=tNow;
+  if(speed>0&&!anyModalOpen()){
+    S.time=(S.time+dt*0.00055*speed)%24;
+    stepAgents();
+  }
+  drawScene(tNow);
+  const interval=speed===3?340:950;
+  if(speed>0&&tNow-lastTick>interval){
+    lastTick=tNow;
+    simTick();spawnAgents();
+  }
+}
+/* ================= Senha de acesso (4 dígitos) ================= */
+function pinHash(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;}
+const PIN_HASH=0x3eba0f69;
+function wirePinGate(){
+  const gate=$("#pinGate"),card=$("#pinCard"),input=$("#pinInput"),err=$("#pinError");
+  const tryUnlock=()=>{
+    if(pinHash(input.value)===PIN_HASH){
+      locked=false;
+      err.textContent="";
+      document.querySelectorAll("header,main").forEach(el=>el.removeAttribute("inert"));
+      gate.classList.add("unlocked");
+      setTimeout(()=>gate.remove(),400);
+      $("#helpOverlay").classList.add("open");
+      $("#btnStart").focus();
+    }else{
+      err.textContent="❌ Senha incorreta. Tente novamente, Presidente.";
+      card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+      input.value="";input.focus();
+    }
+  };
+  const setValue=v=>{
+    input.value=v.replace(/\D/g,"").slice(0,4);
+    if(input.value.length===4)tryUnlock();
+  };
+  input.addEventListener("input",()=>setValue(input.value));
+  $("#pinPad").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-digit]");
+    if(b)setValue(input.value+b.dataset.digit);
+    input.focus();
+  });
+  $("#pinBack").onclick=()=>{input.value=input.value.slice(0,-1);input.focus();};
+  $("#pinClear").onclick=()=>{input.value="";err.textContent="";input.focus();};
+  $("#pinForm").addEventListener("submit",e=>{e.preventDefault();tryUnlock();});
+  input.focus();
+}
+/* início */
+injectArchiveUI();
+S=buildIsland(1950,true);
+for(let i=0;i<9;i++)clouds.push({x:Math.random()*1400,y:26+Math.random()*110,s:0.7+Math.random()*0.9,v:0.14+Math.random()*0.22});
+resize();wire();setTool("build");setSpeed(1);
+primeMissions();refreshAll();fitCamera();
+setHeadline(S.headline);
+$("#helpIsland").textContent=S.name;
+wirePinGate();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
